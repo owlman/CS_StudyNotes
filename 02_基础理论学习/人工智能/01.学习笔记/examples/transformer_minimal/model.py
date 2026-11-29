@@ -313,10 +313,10 @@ class RMSNorm(nn.Module):
 
 
 # --------------------------------------------------------------------------- #
-# Decoder Block 与最小语言模型
+# 解码器块（DecoderBlock）与最小语言模型
 # --------------------------------------------------------------------------- #
 class DecoderBlock(nn.Module):
-    """Pre-LN 结构的 Decoder-only 块：自注意力 → 前馈网络，各带残差连接。"""
+    """Pre-LN 结构的仅解码器（Decoder-only）块：自注意力 → 前馈网络，各带残差连接。"""
 
     def __init__(
         self,
@@ -366,7 +366,7 @@ class DecoderBlock(nn.Module):
 class MiniGPT(nn.Module):
     """一个可训练、可自回归生成的最小 Decoder-only 语言模型。
 
-    结构：token embedding + 位置编码（可选 RoPE / 正弦）→ N 层 Decoder Block → 输出投影。
+    结构：token embedding + 位置编码（可选 RoPE / 正弦）→ N 层解码器块（DecoderBlock）→ 输出投影。
     """
 
     def __init__(

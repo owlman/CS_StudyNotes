@@ -7,7 +7,7 @@
 
 ```text
 transformer_minimal/
-├── model.py                      # 核心实现（注意力、FFN、Norm、Decoder 块、最小 LM）
+├── model.py                      # 核心实现（注意力、FFN、Norm、解码器块、最小 LM）
 ├── demo_train.py                 # 端到端演示：字符级小语料上训练并生成
 ├── tests/
 │   └── test_transformer_minimal.py   # 10 个用例，逐条验证关键性质
