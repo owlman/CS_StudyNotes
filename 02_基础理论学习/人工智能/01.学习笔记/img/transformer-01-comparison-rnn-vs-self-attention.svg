@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
-  <title>图 1　循环结构与自注意力：长距离信息的两条路径</title>
+  <title>循环结构与自注意力：信息如何跨位置传递</title>
   <desc>左侧为 RNN 沿时间步接力的串行结构，右侧为自注意力两两相连的全连接结构</desc>
   <defs>
     <marker id="arwC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -11,7 +11,7 @@
   </defs>
   <rect width="1600" height="900" fill="#F5E6C8"/>
 
-  <text x="800" y="68" font-size="42" font-weight="700" text-anchor="middle" fill="#6B4423">循环结构 vs 自注意力：信息如何跨位置传递</text>
+  <text x="800" y="68" font-size="42" font-weight="700" text-anchor="middle" fill="#6B4423">循环结构与自注意力：信息如何跨位置传递</text>
   <line x1="580" y1="90" x2="1020" y2="90" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
   <text x="800" y="126" font-size="22" text-anchor="middle" fill="#8B6F47">两者都要跨越长距离，差别在于「这段路要走几步」</text>
 

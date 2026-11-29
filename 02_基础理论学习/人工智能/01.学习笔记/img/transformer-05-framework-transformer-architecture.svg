@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
-  <title>图 5　按照 Transformer 的原始定义实现的模型训练架构</title>
+  <title>按照 Transformer 的原始定义实现的模型训练架构</title>
   <desc>原始 Transformer 的模型训练架构：编码器与解码器双塔，编码器含多头自注意力与前馈网络，解码器另含编码器-解码器跨注意力。</desc>
   <defs>
     <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -7,10 +7,10 @@
     </marker>
   </defs>
   <rect width="1600" height="900" fill="#F5E6C8"/>
-  <text x="800" y="58" font-size="38" font-weight="700" text-anchor="middle" fill="#6B4423">图 5　按照 Transformer 的原始定义实现的模型训练架构</text>
+  <text x="800" y="58" font-size="38" font-weight="700" text-anchor="middle" fill="#6B4423">按照 Transformer 的原始定义实现的模型训练架构</text>
   <line x1="700" y1="82" x2="900" y2="82" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
   <text x="800" y="112" font-size="20" text-anchor="middle" fill="#8B6F47">编码器（Encoder）与解码器（Decoder）双塔 + 残差连接与层归一化</text>
-  <text x="350" y="148" font-size="26" font-weight="700" text-anchor="middle" fill="#5A8AAA">Encoder（堆叠 N 层）</text>
+  <text x="350" y="148" font-size="26" font-weight="700" text-anchor="middle" fill="#5A8AAA">编码器（堆叠 N 层）</text>
   <rect x="120" y="170" width="460" height="118" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
   <text x="350" y="206" font-size="21" font-weight="700" text-anchor="middle" fill="#6B4423">Multi-Head Self-Attention</text>
   <text x="350" y="230" font-size="16" text-anchor="middle" fill="#8B6F47">残差连接 + LayerNorm</text>
@@ -31,23 +31,23 @@
   <line x1="350" y1="659" x2="350" y2="643" stroke="#7A8C6F" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
   <rect x="120" y="661" width="460" height="58" rx="14" fill="#EFF3EA" stroke="#7A8C6F" stroke-width="3"/>
   <text x="350" y="697" font-size="22" text-anchor="middle" fill="#6B4423">源序列</text>
-  <text x="1200" y="148" font-size="26" font-weight="700" text-anchor="middle" fill="#D97A47">Decoder（堆叠 N 层）</text>
+  <text x="1200" y="148" font-size="26" font-weight="700" text-anchor="middle" fill="#D97A47">解码器（堆叠 N 层）</text>
   <rect x="920" y="170" width="560" height="60" rx="14" fill="#FBE7D8" stroke="#D97A47" stroke-width="3"/>
   <text x="1200" y="207" font-size="22" text-anchor="middle" fill="#6B4423">输出投影 + Softmax → 词表概率分布</text>
   <rect x="920" y="250" width="560" height="120" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
   <text x="1200" y="284" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Masked Multi-Head Self-Attention</text>
   <text x="1200" y="306" font-size="15" text-anchor="middle" fill="#8B6F47">残差连接 + LayerNorm</text>
-  <text x="1200" y="332" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Cross-Attention（Encoder-Decoder Attention）</text>
+  <text x="1200" y="332" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">跨注意力（Cross-Attention）</text>
   <text x="1200" y="356" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Feed-Forward Network（FFN）</text>
   <rect x="920" y="380" width="560" height="120" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
   <text x="1200" y="414" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Masked Multi-Head Self-Attention</text>
   <text x="1200" y="436" font-size="15" text-anchor="middle" fill="#8B6F47">残差连接 + LayerNorm</text>
-  <text x="1200" y="462" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Cross-Attention（Encoder-Decoder Attention）</text>
+  <text x="1200" y="462" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">跨注意力（Cross-Attention）</text>
   <text x="1200" y="486" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Feed-Forward Network（FFN）</text>
   <rect x="920" y="510" width="560" height="120" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
   <text x="1200" y="544" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Masked Multi-Head Self-Attention</text>
   <text x="1200" y="566" font-size="15" text-anchor="middle" fill="#8B6F47">残差连接 + LayerNorm</text>
-  <text x="1200" y="592" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Cross-Attention（Encoder-Decoder Attention）</text>
+  <text x="1200" y="592" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">跨注意力（Cross-Attention）</text>
   <text x="1200" y="616" font-size="19" font-weight="700" text-anchor="middle" fill="#6B4423">Feed-Forward Network（FFN）</text>
   <line x1="1200" y1="248" x2="1200" y2="233" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
   <line x1="1200" y1="378" x2="1200" y2="372" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
@@ -59,7 +59,7 @@
   <rect x="920" y="736" width="560" height="58" rx="14" fill="#EFF3EA" stroke="#7A8C6F" stroke-width="3"/>
   <text x="1200" y="772" font-size="22" text-anchor="middle" fill="#6B4423">目标序列（自回归，右移一位）</text>
   <path d="M 585 229 C 700 190 820 215 912 262" fill="none" stroke="#7A8C6F" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
-  <text x="748" y="180" font-size="19" text-anchor="middle" fill="#7A8C6F">Encoder 最终输出作为 K、V</text>
-  <text x="800" y="848" font-size="18" text-anchor="middle" fill="#8B6F47">每个子层后均接残差连接与层归一化（原论文为 post-LN，详见图 6）</text>
-  <text x="800" y="874" font-size="15" font-style="italic" text-anchor="middle" fill="#8B6F47">结构图不标注具体数值，N 的取值见表 2；Decoder 的自注意力施加下三角掩码</text>
+  <text x="748" y="180" font-size="19" text-anchor="middle" fill="#7A8C6F">编码器最终输出作为 K、V</text>
+  <text x="800" y="848" font-size="18" text-anchor="middle" fill="#8B6F47">每个子层后均接残差连接与层归一化（原论文为 post-LN，详见图 8）</text>
+  <text x="800" y="874" font-size="15" font-style="italic" text-anchor="middle" fill="#8B6F47">结构图不标注具体数值，N 的取值见表 2；解码器的自注意力施加下三角掩码</text>
 </svg>

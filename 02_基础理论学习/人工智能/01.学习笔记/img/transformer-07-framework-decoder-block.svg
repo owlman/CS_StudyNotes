@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
+  <title>解码器块：三个子层串成一条带旁路的流水线</title>
+  <desc>解码器块由带掩码的多头自注意力、跨编码器-解码器注意力、前馈网络三个子层依次组成，每个子层外都有一条残差连接与层归一化的旁路；编码器输出经 K、V 注入跨注意力。</desc>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#D97A47"/>
+    </marker>
+    <marker id="arwb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5A8AAA"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#F5E6C8"/>
+  <text x="800" y="56" font-size="38" font-weight="700" text-anchor="middle" fill="#6B4423">解码器块：三个子层串成一条带旁路的流水线</text>
+  <line x1="460" y1="80" x2="1140" y2="80" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="800" y="112" font-size="21" text-anchor="middle" fill="#8B6F47">相比编码器块，多出的跨注意力把编码器输出接了进来</text>
+
+  <rect x="600" y="165" width="270" height="80" rx="12" fill="#EFF3EA" stroke="#7A8C6F" stroke-width="3"/>
+  <text x="735" y="200" font-size="21" font-weight="700" text-anchor="middle" fill="#6B4423">编码器最终输出</text>
+  <text x="735" y="232" font-size="17" text-anchor="middle" fill="#8B6F47">提供 Key 与 Value</text>
+  <line x1="735" y1="245" x2="735" y2="292" stroke="#5A8AAA" stroke-width="3" stroke-linecap="round" marker-end="url(#arwb)"/>
+
+  <rect x="60" y="300" width="180" height="155" rx="14" fill="#EFF3EA" stroke="#7A8C6F" stroke-width="3"/>
+  <text x="150" y="352" font-size="21" font-weight="700" text-anchor="middle" fill="#6B4423">解码器</text>
+  <text x="150" y="382" font-size="21" font-weight="700" text-anchor="middle" fill="#6B4423">上一层输出</text>
+  <line x1="240" y1="377" x2="288" y2="377" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+
+  <rect x="295" y="300" width="250" height="155" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+  <text x="420" y="336" font-size="21" font-weight="700" text-anchor="middle" fill="#D97A47">① 带掩码的自注意力</text>
+  <text x="420" y="372" font-size="16" text-anchor="middle" fill="#8B6F47">下三角掩码：只看得到 ≤ i</text>
+  <text x="420" y="402" font-size="16" text-anchor="middle" fill="#8B6F47">自回归：生成时不看未来</text>
+  <text x="420" y="432" font-size="16" text-anchor="middle" fill="#8B6F47">残差连接 + LayerNorm</text>
+  <line x1="545" y1="377" x2="592" y2="377" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+
+  <rect x="600" y="300" width="270" height="155" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+  <text x="735" y="336" font-size="21" font-weight="700" text-anchor="middle" fill="#5A8AAA">② 跨编码器-解码器注意力</text>
+  <text x="735" y="372" font-size="16" text-anchor="middle" fill="#8B6F47">Q 来自解码器一侧</text>
+  <text x="735" y="402" font-size="16" text-anchor="middle" fill="#8B6F47">K / V 来自编码器一侧</text>
+  <text x="735" y="432" font-size="16" text-anchor="middle" fill="#8B6F47">残差连接 + LayerNorm</text>
+  <line x1="870" y1="377" x2="917" y2="377" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+
+  <rect x="925" y="300" width="250" height="155" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+  <text x="1050" y="336" font-size="21" font-weight="700" text-anchor="middle" fill="#D97A47">③ 前馈神经网络（FFN）</text>
+  <text x="1050" y="372" font-size="16" text-anchor="middle" fill="#8B6F47">扩展-压缩的两层感知机</text>
+  <text x="1050" y="402" font-size="16" text-anchor="middle" fill="#8B6F47">与编码器块中完全相同</text>
+  <text x="1050" y="432" font-size="16" text-anchor="middle" fill="#8B6F47">残差连接 + LayerNorm</text>
+  <line x1="1175" y1="377" x2="1222" y2="377" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+
+  <rect x="1230" y="300" width="230" height="155" rx="14" fill="#EFF3EA" stroke="#7A8C6F" stroke-width="3"/>
+  <text x="1345" y="352" font-size="21" font-weight="700" text-anchor="middle" fill="#6B4423">送入下一层</text>
+  <text x="1345" y="382" font-size="21" font-weight="700" text-anchor="middle" fill="#6B4423">或输出层</text>
+
+  <path d="M 295 377 L 295 530 L 560 530 L 560 384" fill="none" stroke="#7A8C6F" stroke-width="3" stroke-dasharray="8,5" stroke-linecap="round" marker-end="url(#arw)"/>
+  <path d="M 600 377 L 600 530 L 885 530 L 885 384" fill="none" stroke="#7A8C6F" stroke-width="3" stroke-dasharray="8,5" stroke-linecap="round" marker-end="url(#arw)"/>
+  <path d="M 925 377 L 925 530 L 1190 530 L 1190 384" fill="none" stroke="#7A8C6F" stroke-width="3" stroke-dasharray="8,5" stroke-linecap="round" marker-end="url(#arw)"/>
+  <text x="800" y="566" font-size="17" text-anchor="middle" fill="#7A8C6F">虚线为残差旁路：子层的输入绕行后与子层输出相加，再交给 LayerNorm</text>
+
+  <text x="120" y="620" font-size="21" font-weight="700" fill="#6B4423">与编码器块的差别</text>
+  <line x1="120" y1="638" x2="480" y2="638" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="120" y="678" font-size="18" fill="#8B6F47">编码器块：自注意力 + FFN</text>
+  <text x="120" y="714" font-size="18" fill="#D97A47">解码器块：自注意力 + 跨注意力 + FFN</text>
+  <text x="120" y="756" font-size="18" fill="#5A8AAA">Decoder-only：只有自注意力 + FFN</text>
+  <text x="120" y="790" font-size="18" fill="#5A8AAA">（根本不存在编码器输出可参考）</text>
+
+  <text x="620" y="620" font-size="21" font-weight="700" fill="#6B4423">残差旁路的作用</text>
+  <line x1="620" y1="638" x2="980" y2="638" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="620" y="678" font-size="18" fill="#8B6F47">子层的输出与它的输入相加，</text>
+  <text x="620" y="712" font-size="18" fill="#8B6F47">再交给 LayerNorm 归一化，</text>
+  <text x="620" y="746" font-size="18" fill="#8B6F47">形成一条从底到顶的梯度直通路。</text>
+
+  <text x="1080" y="620" font-size="21" font-weight="700" fill="#6B4423">跨注意力的方向</text>
+  <line x1="1080" y1="638" x2="1440" y2="638" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="1080" y="678" font-size="18" fill="#8B6F47">Q 走解码器一侧，</text>
+  <text x="1080" y="712" font-size="18" fill="#8B6F47">K / V 走编码器一侧，</text>
+  <text x="1080" y="746" font-size="18" fill="#8B6F47">生成时得以 “参考” 源序列。</text>
+
+  <line x1="140" y1="826" x2="1460" y2="826" stroke="#D97A47" stroke-width="2" stroke-dasharray="6,4" stroke-linecap="round"/>
+  <text x="800" y="866" font-size="20" font-style="italic" text-anchor="middle" fill="#8B6F47">三个子层自左向右串联，每个子层都被残差连接与层归一化包裹</text>
+</svg>

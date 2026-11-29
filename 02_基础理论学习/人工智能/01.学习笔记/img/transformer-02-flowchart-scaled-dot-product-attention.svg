@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
-  <title>图 2　从输入序列 X 到 Q、K、V，以及缩放点积注意力的四个计算步骤</title>
+  <title>从输入序列 X 到 Q、K、V，以及缩放点积注意力的四个计算步骤</title>
   <desc>左侧展示输入序列 X 经三个可学习线性变换得到 Q、K、V 及其形状，右侧展示相似度计算、缩放、归一化、加权求和四个步骤</desc>
   <defs>
     <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">

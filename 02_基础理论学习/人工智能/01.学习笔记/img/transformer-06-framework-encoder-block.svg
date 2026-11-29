@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
+  <title>编码器块：两个子层，各自带一条残差旁路</title>
+  <desc>编码器块由多头自注意力子层与前馈网络子层依次组成，每个子层的输出与输入相加后再做层归一化；FFN 内部是扩展-压缩的两层感知机；编码器块不含跨注意力子层。</desc>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#D97A47"/>
+    </marker>
+    <marker id="arwg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7A8C6F"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#F5E6C8"/>
+  <text x="800" y="58" font-size="38" font-weight="700" text-anchor="middle" fill="#6B4423">编码器块：两个子层，各自带一条残差旁路</text>
+  <line x1="530" y1="86" x2="1070" y2="86" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="800" y="122" font-size="21" text-anchor="middle" fill="#8B6F47">没有跨注意力，这是它与解码器块唯一的结构差别</text>
+
+  <rect x="690" y="150" width="220" height="56" rx="12" fill="#EFF3EA" stroke="#7A8C6F" stroke-width="3"/>
+  <text x="800" y="178" font-size="22" font-weight="700" text-anchor="middle" fill="#6B4423">输入 X</text>
+  <text x="800" y="198" font-size="16" text-anchor="middle" fill="#8B6F47">d_model 维</text>
+  <line x1="800" y1="206" x2="800" y2="226" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+
+  <rect x="630" y="228" width="340" height="86" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+  <text x="800" y="262" font-size="23" font-weight="700" text-anchor="middle" fill="#D97A47">多头自注意力子层</text>
+  <text x="800" y="294" font-size="16" text-anchor="middle" fill="#8B6F47">Q / K / V 投影 → 多头并行注意力 → 拼接</text>
+  <path d="M 630 271 L 540 271 L 540 356 L 654 356" fill="none" stroke="#7A8C6F" stroke-width="3" stroke-dasharray="8,5" stroke-linecap="round" marker-end="url(#arwg)"/>
+
+  <line x1="800" y1="314" x2="800" y2="332" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+  <rect x="660" y="334" width="280" height="44" rx="10" fill="#FBE7D8" stroke="#D97A47" stroke-width="2"/>
+  <text x="800" y="362" font-size="18" text-anchor="middle" fill="#6B4423">残差相加  ＋  LayerNorm</text>
+
+  <line x1="800" y1="378" x2="800" y2="396" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+
+  <rect x="630" y="398" width="340" height="104" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+  <text x="800" y="430" font-size="23" font-weight="700" text-anchor="middle" fill="#D97A47">前馈网络子层（FFN）</text>
+  <text x="800" y="458" font-size="16" text-anchor="middle" fill="#8B6F47">逐位置作用，与序列长度无关</text>
+  <text x="800" y="486" font-size="17" text-anchor="middle" fill="#D97A47">d_model → 4 × d_model → d_model</text>
+  <path d="M 630 441 L 520 441 L 520 540 L 654 540" fill="none" stroke="#7A8C6F" stroke-width="3" stroke-dasharray="8,5" stroke-linecap="round" marker-end="url(#arwg)"/>
+
+  <line x1="800" y1="502" x2="800" y2="516" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+  <rect x="660" y="518" width="280" height="44" rx="10" fill="#FBE7D8" stroke="#D97A47" stroke-width="2"/>
+  <text x="800" y="546" font-size="18" text-anchor="middle" fill="#6B4423">残差相加  ＋  LayerNorm</text>
+
+  <line x1="800" y1="562" x2="800" y2="580" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
+  <rect x="690" y="582" width="220" height="56" rx="12" fill="#EFF3EA" stroke="#7A8C6F" stroke-width="3"/>
+  <text x="800" y="610" font-size="22" font-weight="700" text-anchor="middle" fill="#6B4423">输出 X''</text>
+  <text x="800" y="630" font-size="16" text-anchor="middle" fill="#8B6F47">d_model 维</text>
+
+  <line x1="972" y1="450" x2="1062" y2="450" stroke="#8B6F47" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="1300" y="404" font-size="20" font-weight="700" text-anchor="middle" fill="#6B4423">FFN 内部：扩展-压缩</text>
+  <polygon points="1062,498 1210,452 1400,452 1500,498 1500,540 1062,540" fill="#FBE7D8" stroke="#D97A47" stroke-width="2" stroke-linejoin="round"/>
+  <text x="1120" y="580" font-size="19" text-anchor="middle" fill="#8B6F47">d_model</text>
+  <text x="1305" y="580" font-size="19" text-anchor="middle" fill="#D97A47">4 × d_model</text>
+  <text x="1450" y="580" font-size="19" text-anchor="middle" fill="#8B6F47">d_model</text>
+  <text x="1300" y="618" font-size="16" text-anchor="middle" fill="#8B6F47">非线性发生在被撑开的那个宽度上</text>
+
+  <text x="120" y="712" font-size="21" font-weight="700" fill="#6B4423">两个子层</text>
+  <line x1="120" y1="730" x2="480" y2="730" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="120" y="770" font-size="18" fill="#8B6F47">① 多头自注意力：在序列内部混合信息</text>
+  <text x="120" y="804" font-size="18" fill="#8B6F47">② FFN：在单个位置上做非线性变换</text>
+
+  <text x="620" y="712" font-size="21" font-weight="700" fill="#6B4423">残差与 LayerNorm</text>
+  <line x1="620" y1="730" x2="980" y2="730" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="620" y="770" font-size="18" fill="#8B6F47">残差提供一条从输入直达输出的梯度通路，</text>
+  <text x="620" y="804" font-size="18" fill="#8B6F47">这是深层堆叠能够稳定训练的前提。</text>
+
+  <text x="1080" y="712" font-size="21" font-weight="700" fill="#6B4423">与解码器块的差别</text>
+  <line x1="1080" y1="730" x2="1440" y2="730" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="1080" y="770" font-size="18" fill="#5A8AAA">编码器块没有跨注意力子层，</text>
+  <text x="1080" y="804" font-size="18" fill="#5A8AAA">自注意力也不施加因果掩码。</text>
+
+  <line x1="140" y1="856" x2="1460" y2="856" stroke="#D97A47" stroke-width="2" stroke-dasharray="6,4" stroke-linecap="round"/>
+  <text x="800" y="890" font-size="19" font-style="italic" text-anchor="middle" fill="#8B6F47">编码器块可以堆叠 N 层，每层结构完全相同、参数不共享</text>
+</svg>
