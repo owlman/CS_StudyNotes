@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
   <title>解码器块：三个子层串成一条带旁路的流水线</title>
-  <desc>解码器块由带掩码的多头自注意力、跨编码器-解码器注意力、前馈网络三个子层依次组成，每个子层外都有一条残差连接与层归一化的旁路；编码器输出经 K、V 注入跨注意力。</desc>
+  <desc>解码器块由带掩码的多头自注意力、跨注意力（Cross-Attention）、前馈网络三个子层依次组成，每个子层外都有一条残差连接与层归一化的旁路；编码器输出经 K、V 注入跨注意力。</desc>
   <defs>
     <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#D97A47"/>
@@ -32,7 +32,7 @@
   <line x1="545" y1="377" x2="592" y2="377" stroke="#D97A47" stroke-width="3" stroke-linecap="round" marker-end="url(#arw)"/>
 
   <rect x="600" y="300" width="270" height="155" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
-  <text x="735" y="336" font-size="21" font-weight="700" text-anchor="middle" fill="#5A8AAA">② 跨编码器-解码器注意力</text>
+  <text x="735" y="336" font-size="21" font-weight="700" text-anchor="middle" fill="#5A8AAA">② 跨注意力<tspan font-size="14">（Cross-Attention）</tspan></text>
   <text x="735" y="372" font-size="16" text-anchor="middle" fill="#8B6F47">Q 来自解码器一侧</text>
   <text x="735" y="402" font-size="16" text-anchor="middle" fill="#8B6F47">K / V 来自编码器一侧</text>
   <text x="735" y="432" font-size="16" text-anchor="middle" fill="#8B6F47">残差连接 + LayerNorm</text>
@@ -58,7 +58,7 @@
   <line x1="120" y1="638" x2="480" y2="638" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
   <text x="120" y="678" font-size="18" fill="#8B6F47">编码器块：自注意力 + FFN</text>
   <text x="120" y="714" font-size="18" fill="#D97A47">解码器块：自注意力 + 跨注意力 + FFN</text>
-  <text x="120" y="756" font-size="18" fill="#5A8AAA">Decoder-only：只有自注意力 + FFN</text>
+  <text x="120" y="756" font-size="18" fill="#5A8AAA">仅解码器：只有自注意力 + FFN</text>
   <text x="120" y="790" font-size="18" fill="#5A8AAA">（根本不存在编码器输出可参考）</text>
 
   <text x="620" y="620" font-size="21" font-weight="700" fill="#6B4423">残差旁路的作用</text>

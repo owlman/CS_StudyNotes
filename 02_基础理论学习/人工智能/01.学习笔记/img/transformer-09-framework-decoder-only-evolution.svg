@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
   <title>从原始 Transformer 到现代 LLM：骨架未变，变的是取哪一半与做多大</title>
-  <desc>原始 Transformer 的 Encoder-Decoder 双塔分化为 BERT、GPT、T5 三种变体，其中 Decoder-only 一路演化为现代大语言模型</desc>
+  <desc>原始 Transformer 的编码器-解码器双塔分化为 BERT、GPT、T5 三种变体，其中仅解码器一路演化为现代大语言模型</desc>
   <defs>
     <marker id="arw6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#D97A47"/>
