@@ -192,7 +192,7 @@ $$
 
 除了固定位置编码之外，另一种主流的位置编码方案是直接将它设计为可学习的参数矩阵，即让输入序列中的每个位置对应一个可训练的向量（例如 [BERT](https://arxiv.org/abs/1810.04805) 至今仍在使用的可学习绝对位置编码）。这种方案的优点是足够地简单直接，缺点则是**无法外推到训练时未见过更长的序列**。
 
-后来的 [RoPE（旋转式位置编码）](https://arxiv.org/abs/2104.09864) 走了另一条路：它不增加任何参数，而是对 $Q$、$K$ 施加与位置相关的旋转，把**相对位置关系**直接编码进注意力分数之中，这让它成为现代 LLM（LLaMA、Qwen 等）的事实标准。
+后来的 [RoPE（旋转式位置编码）](https://arxiv.org/abs/2104.09864) 走了另一条路：它不增加任何参数，而是对 $Q$、$K$ 施加与位置相关的旋转，把**相对位置关系**直接编码进注意力分数之中，这让它成为现代 LLM（Llama、Qwen 等）的事实标准。
 
 ### 长度外推：把位置信息拉回训练范围
 
@@ -251,32 +251,32 @@ $$
 同样的，根据 Transformer 架构的原始定义，我们可以知道它的每个解码器块通常会比编码器多一个，主要由如下三个子层组成：
 
 1. **带掩码的多头自注意力（Masked Multi-Head Self-Attention）子层**：它会在自注意力的相似度矩阵上施加一个**下三角掩码**，使位置 $i$ 只能看到 $\leq i$ 的位置。这是为了让解码器在生成任务中保持 “自回归” 特性——生成第 $t$ 个词时不能偷看第 $t+1$ 个之后的词。
-2. **跨编码器-解码器注意力（Cross Encoder-Decoder Attention）子层**：它的查询（Query）来自解码器上一层的输出，而 Key 和 Value 来自编码器的最终输出。这一步让解码器在生成每个词时能够 “参考” 输入序列的完整表示。
+2. **跨注意力（Cross-Attention）子层**：它的查询（Query）来自解码器上一层的输出，而 Key 和 Value 来自编码器的最终输出。这一步让解码器在生成每个词时能够 “参考” 输入序列的完整表示。
 3. **前馈神经网络（FFN）子层**：与编码器块中相同，它的作用也是对每个位置独立地施加一个两层的全连接网络。
 
-掩码在公式上的体现，是让注意力分数矩阵在进入 softmax 之前额外加上一项掩码矩阵 $M$：
+下面，让我们具体来看看掩码这个概念在数学上的具体形式：它是在注意力分数矩阵进入 softmax 函数之前额外加上的一项掩码矩阵 $M$，具体如下：
 
 $$
 \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V
 $$
 
-其中 $M$ 的元素满足 $M_{ij} = 0$（允许关注）或 $M_{ij} = -\infty$（屏蔽），从而使被屏蔽位置的 softmax 权重严格为 $0$。
+在上述计算式中，$M$ 的元素满足 $M_{ij} = 0$（允许关注）或 $M_{ij} = -\infty$（屏蔽），从而使被屏蔽位置的 softmax 权重严格为 $0$。
 
-这里需要特别澄清一个高频混淆点：**原始 Transformer 的解码器块**包含跨注意力（Cross-Attention），它依赖一个外部的编码器输出；而现代 LLM 所说的 “仅解码器”，虽然沿用了 “解码器” 这个名字，却只保留因果掩码自注意力与 FFN 两个子层，**没有跨注意力**——因为它根本不存在编码器输出可以参考。后文提到的 GPT、LLaMA、Qwen 都属于后者，与原始翻译系统里的解码器块在结构上并不相同。
+另外需要特别澄清的一点是：**原始 Transformer 架构中的解码器块**是包含跨注意力子层的，它依赖一个外部的编码器输出；而现代 LLM 所说的 “仅解码器”，虽然沿用了 “解码器” 这个名字，却只保留因果掩码自注意力与 FFN 这两个子层，**并没有跨注意力子层**，因为它根本不存在编码器输出可以参考。后文提到的 GPT、Llama、Qwen 都属于后者，与原始翻译系统里的解码器块在结构上并不相同。
 
-掩码在数值上是什么样子，可以直接跑一遍。下面这段代码先造一个随机的分数矩阵，再用下三角掩码屏蔽未来位置，最后做 softmax：
+现在，让我们来看看掩码在数值上究竟是什么样子。在下面这段代码中，我们会先造一个随机的分数矩阵，再用下三角掩码屏蔽未来位置，最后做 softmax：
 
 ```python
 import torch
 
-n = 4
-torch.manual_seed(0)
-scores = torch.randn(n, n)                                  # 假设的分数矩阵 QK^T / sqrt(d_k)
-causal = torch.triu(torch.ones(n, n, dtype=torch.bool), diagonal=1)  # 1 表示屏蔽未来
-attn = scores.masked_fill(causal, float("-inf")).softmax(dim=-1)
+n = 4                                                                  # 设置序列长度
+torch.manual_seed(0)                                                   # 设置随机种子，使结果可复现
+scores = torch.randn(n, n)                                             # 假设的分数矩阵 QK^T / sqrt(d_k)
+causal = torch.triu(torch.ones(n, n, dtype=torch.bool), diagonal=1)    # True 表示屏蔽未来位置
+attn = scores.masked_fill(causal, float("-inf")).softmax(dim=-1)       # 执行掩码与 softmax
 
-print(causal.int())
-print(attn)
+print(causal.int())                                                    # 输出掩码矩阵
+print(attn)                                                            # 输出 softmax 后的注意力权重
 ```
 
 输出是：
@@ -292,9 +292,9 @@ tensor([[1.0000, 0.0000, 0.0000, 0.0000],
         [0.1340, 0.4099, 0.3632, 0.0928]])
 ```
 
-两点值得注意：第 0 行只允许关注自己，权重自然就是 1.0000；最后一行可以看到全部 4 个位置，权重之和仍然是 1。而所有被屏蔽位置的权重都严格为 0——这正是公式中用 $-\infty$ 而不是某个大负数的原因：取负无穷时 softmax 的指数项直接为 0，梯度也不会从这些位置泄漏回无效位置。
+在上述输出中，有两点值得特别注意：第 0 行只允许关注自己，权重自然就是 1.0000；最后一行可以看到全部 4 个位置，权重之和仍然是 1。而所有被屏蔽位置的权重都严格为 0。这正是公式中用 $-\infty$ 而不是某个大负数的原因：取负无穷时 softmax 的指数项直接为 0，梯度也不会从这些位置泄漏回无效位置。
 
-把上面三个子层按顺序串起来，就得到一个完整的解码器块；每个子层外都包着一条残差连接与层归一化的旁路，而编码器的输出正是通过中间的跨注意力注入进来的，其具体结构如图 7 所示。
+把上面三个子层按顺序串起来，就得到一个完整的解码器块；每个子层外都包着一条残差连接与层归一化的旁路，而编码器的输出正是通过中间的跨注意力子层注入进来的，其具体结构如图 7 所示。
 
 ![图 7](./img/transformer-07-framework-decoder-block.svg)
 
@@ -302,14 +302,14 @@ tensor([[1.0000, 0.0000, 0.0000, 0.0000],
 
 ### 残差连接与层归一化的意义
 
-残差连接（$X + \text{Sublayer}(X)$）与层归一化（LayerNorm）的组合并非 Transformer 的发明。但 Transformer 是首批把二者作为 “标配” 应用于深网络结构的架构之一。它们的作用是：
+正如我在《[[深度学习的训练与评估]]》这篇笔记中所介绍的，残差连接（$X + \text{Sublayer}(X)$）并非 Transformer 架构的发明；层归一化（LayerNorm）同样早于 Transformer，它出自 Ba 等人 2016 年提出的 Layer Normalization（该笔记的参考文献中亦有收录）。Transformer 是首批把二者作为 “标配” 应用于深网络结构的架构之一。这样做的主要作用如下：
 
 - **缓解深层网络的梯度消失**：残差连接提供了从输入到输出的 “直连通路”，使梯度的反向传播路径得以保留，从而缓解梯度消失。
 - **稳定训练过程**：层归一化对每个样本的特征维度做归一化，使各层的输入分布保持稳定，从而允许更大的学习率。
 
 没有这两个机制，今天动辄几十层、上百层的 Transformer 根本无法稳定训练。
 
-这里还有一个容易被忽略的细节。原论文采用的是 **post-LN**（先做残差相加、再做归一化，即上面写出的 $X' = \text{LayerNorm}(X + \text{MultiHead}(X))$）。而现代 LLM（如 LLaMA、Qwen 系列）普遍改用 **pre-LN**（先归一化、再做残差相加），并把 LayerNorm 换成**计算更省的 RMSNorm**（RMSNorm 省去了均值中心化与偏置项，只做均方根缩放，单层开销更小）。
+这里还有一个容易被忽略的细节。原论文采用的是 **post-LN**（先做残差相加、再做归一化，即上面写出的 $X' = \text{LayerNorm}(X + \text{MultiHead}(X))$）。而现代 LLM（如 Llama、Qwen 系列）普遍改用 **pre-LN**（先归一化、再做残差相加），并把 LayerNorm 换成**计算更省的 RMSNorm**（RMSNorm 省去了均值中心化与偏置项，只做均方根缩放，单层开销更小）。
 
 ![图 8](./img/transformer-08-framework-prenorm-vs-postnorm.svg)
 
@@ -502,7 +502,7 @@ MLM 让模型学会 “双向” 理解上下文（既能看上文也能看下�
 
 它以**自回归语言模型**作为预训练目标——即给定前文预测下一个词。这种架构天然适合文本生成，且通过规模化（参数量、数据量、计算量）展现了强大的 “涌现能力”。
 
-从 [GPT-2（Radford et al., 2019）](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) 到 GPT-3 再到 GPT-4，从 LLaMA 到 Qwen 再到 DeepSeek，**公开发布**的现代 LLM 几乎都基于 Decoder-only 架构。需要说明的是，Claude、Gemini 等闭源模型的完整架构从未官方公开，业界普遍认为它们同属 Decoder-only 家族，但严格来说这属于合理推断而非已证实的事实。
+从 [GPT-2（Radford et al., 2019）](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) 到 GPT-3 再到 GPT-4，从 Llama 到 Qwen 再到 DeepSeek，**公开发布**的现代 LLM 几乎都基于 Decoder-only 架构。需要说明的是，Claude、Gemini 等闭源模型的完整架构从未官方公开，业界普遍认为它们同属 Decoder-only 家族，但严格来说这属于合理推断而非已证实的事实。
 
 ### T5：编码器-解码器
 
@@ -513,7 +513,7 @@ Google 提出的 T5（[arXiv:1910.10683](https://arxiv.org/abs/1910.10683)，202
 可以粗略地总结：
 
 - **需要理解语义、不需要生成文本** → Encoder-only（如 BERT）；
-- **需要生成文本** → Decoder-only（如 GPT、LLaMA）；
+- **需要生成文本** → Decoder-only（如 GPT、Llama）；
 - **需要严格的对齐与改写** → Encoder-Decoder（如 T5、原始翻译系统）。
 
 ## 与现代 LLM 的关系
@@ -706,6 +706,7 @@ class MultiHeadSelfAttention(nn.Module):
 
 - Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). *Attention Is All You Need*. NeurIPS 2017 / arXiv:1706.03762. <https://arxiv.org/abs/1706.03762>（DOI: 10.48550/arXiv.1706.03762）
 - Bahdanau, D., Cho, K., & Bengio, Y. (2015). *Neural Machine Translation by Jointly Learning to Align and Translate*. ICLR 2015 / arXiv:1409.0473. <https://arxiv.org/abs/1409.0473>（DOI: 10.48550/arXiv.1409.0473）
+- Ba, J. L., Kiros, J. R., & Hinton, G. E. (2016). *Layer Normalization*. arXiv:1607.06450. <https://arxiv.org/abs/1607.06450>（DOI: 10.48550/arXiv.1607.06450）
 - Devlin, J., Chang, M. W., Lee, K., & Toutanova, K. (2019). *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*. NAACL 2019 / arXiv:1810.04805. <https://arxiv.org/abs/1810.04805>（DOI: 10.18653/v1/N19-1423）
 - Radford, A., Narasimhan, K., Salimans, T., & Sutskever, I. (2018). *Improving Language Understanding by Generative Pre-Training*. OpenAI Technical Report. <https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf>
 - Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., & Liu, P. J. (2020). *Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer*. JMLR 21(140) / arXiv:1910.10683. <https://arxiv.org/abs/1910.10683>（正式版：<https://jmlr.org/papers/v21/20-074.html>）（DOI: 10.48550/arXiv.1910.10683；JMLR 版无 DOI）

@@ -25,7 +25,7 @@ categories: [基础理论学习, 人工智能]
 
 - **Transformer 架构**：这是一种基于自注意力机制的深度神经网络架构，被广泛应用于自然语言处理、计算机视觉、语音与多模态等领域，其核心优势是能够直接建模序列中的长距离依赖，且天然适合 GPU 并行训练。
 
-- **大语言模型（Large Language Model，英文缩写 LLM）**：这是一种基于深度学习架构训练的通用语言模型，它通常会以 API 或本地推理形式向用户提供服务，例如 OpenAI 的 GPT、Anthropic 的 Claude、Meta 的 LLaMA、幻方量化的 DeepSeek、智谱的 GLM、月之暗面的 Kimi 等。
+- **大语言模型（Large Language Model，英文缩写 LLM）**：这是一种基于深度学习架构训练的通用语言模型，它通常会以 API 或本地推理形式向用户提供服务，例如 OpenAI 的 GPT、Anthropic 的 Claude、Meta 的 Llama、幻方量化的 DeepSeek、智谱的 GLM、月之暗面的 Kimi 等。
 
 - **AI 智能体（AI Agent）**：泛指以 LLM 为核心，具备状态管理、工具调用与任务执行能力的人工智能代理系统，它可在用户授权范围内执行本地或远程操作，其典型应用按交互/部署的方式可划分为：
   - Web 应用型：如 ChatGPT、Google AI Studio;
