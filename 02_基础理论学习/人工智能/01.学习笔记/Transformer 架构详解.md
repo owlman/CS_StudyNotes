@@ -565,7 +565,7 @@ Google 提出的 T5（[arXiv:1910.10683](https://arxiv.org/abs/1910.10683)，202
 - [Flash Attention](https://arxiv.org/abs/2205.14135)（分块计算）：把注意力矩阵切成小块（tiling）分块计算，并在分块之间重算中间结果，从而避免在显存中物化完整的注意力矩阵；注意力结果在数学上仍是精确的，只是改变了计算与访存的组织方式。
 - [FlashAttention-2](https://arxiv.org/abs/2307.08691)（更好的并行与工作划分）：在 FlashAttention 的基础上重新设计线程间的工作划分，减少跨 warp 的通信与同步开销，进一步提升 GPU 利用率；它同样不改变注意力的数学形式，结果仍是精确的。
 - 稀疏注意力（[Longformer](https://arxiv.org/abs/2004.05150) / [BigBird](https://arxiv.org/abs/2007.14062)）：只让每个位置连接局部的窗口或稀疏选中的块，把两两交互从 $n^2$ 压到 $nw$ 级别；选中的连接仍是精确计算的。
-- 原生稀疏注意力（[NSA](https://arxiv.org/abs/2502.11089)）：采用的是一套动态的层次化稀疏策略——先把 token 粗粒度地压缩成块，再按重要性细粒度地选出若干块，同时保留一条局部滑窗分支，三路结果加权合并。这样每个查询真正激活的 token 数远小于序列长度，论文报告它在 64K 长度下相对全注意力有明显的加速。
+- 原生稀疏注意力（[NSA](https://arxiv.org/abs/2502.11089)）：采用的是一套动态的层次化稀疏策略——先把 token 粗粒度地压缩成块，再按重要性细粒度地选出若干块，同时保留一条局部滑窗分支，三路结果加权合并。这样每个查询真正激活的 token 数远小于序列长度，论文报告它在 64K 长度下相对全注意力有明显加速：解码阶段约 11.6 倍、前向传播约 9.0 倍、反向传播约 6.0 倍。
 - 线性注意力（[Performer](https://arxiv.org/abs/2009.14794) / [Linformer](https://arxiv.org/abs/2006.04768)）：前者用核技巧（FAVOR+）近似 softmax 注意力核，后者对 $K$、$V$ 做低秩投影，二者都不再显式物化 $n \times n$ 的注意力矩阵。
 - 滑动窗口注意力（[Mistral 7B](https://arxiv.org/abs/2310.06825)）：让每个位置只关注最近的一小段窗口，把长上下文的注意力开销从 $O(n^2)$ 降到 $O(nw)$；代价是跨出窗口的信息必须经由层与层之间的传递逐步汇合。
 
@@ -660,6 +660,8 @@ class MultiHeadSelfAttention(nn.Module):
 | `demo_train.py` | 端到端演示：在字符级小语料上训练并自回归生成 |
 | `tests/test_transformer_minimal.py` | 10 个用例，逐条验证因果性、Padding Mask、KV Cache 一致性、GQA 分组映射、RoPE 相对性质等 |
 | `README.md` | 安装运行方式、实现要点与踩坑记录 |
+
+**表 5** 配套教学项目的文件构成
 
 在这个项目中，我为上一节演示的最小实现补齐了之前被刻意省略的**Padding Mask**、**Attention Dropout**、**KV Cache**这三个工程必备项，并把前面提到的 **RoPE**、**GQA**、**RMSNorm**、**SwiGLU** 做成了可选开关（`use_rope`、`n_kv_head`、`norm="rms"`、`swiglu=True`）。然后，该项目在我这台计算机（ASUS NUC 14 Pro AI）上的执行结果是：CPU 上约 2 秒完成 300 步训练，loss 从 3.46 降到 0.002，模型能稳定复现语料模式；10 个测试用例全部通过，具体如图 10 所示。
 
