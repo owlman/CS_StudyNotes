@@ -470,7 +470,7 @@ $$
 \mathcal{L}_{\text{MLM}} = -\sum_{i \in \mathcal{M}} \log P(x_i \mid x_{\mathcal{U}})
 $$
 
-**跨域破坏**：把一段连续 token 折叠成哨兵位置，预测的是整段内容，设哨兵位置集合为 $S$，
+**跨度破坏**：把一段连续 token 折叠成哨兵位置，预测的是整段内容，设哨兵位置集合为 $S$，
 
 $$
 \mathcal{L}_{\text{span}} = -\sum_{s \in S} \log P(\text{span}_s \mid x_{\setminus S})
