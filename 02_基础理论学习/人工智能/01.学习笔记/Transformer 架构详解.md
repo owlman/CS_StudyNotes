@@ -317,54 +317,50 @@ tensor([[1.0000, 0.0000, 0.0000, 0.0000],
 
 ## 从文本到向量：分词与嵌入
 
-在上一节中，我们具体介绍了原始 Transformer 的整体架构，它是模型在执行深度学习过程中使用的程序结构。但正如人们老生常谈的那样，模型在真正学习过程中要处理的并不是自然语言的文本，而是一组以整数序列形式表示的 token id。这一数据格式的转换是在哪里完成的呢？在接下来这一节中，我们就要来补上这条从文本到向量的前置链路，并顺带估算一下这样的模型到底有多大。
+在上一节中，我们具体介绍了原始 Transformer 的整体架构，它是模型在执行深度学习过程中使用的程序结构。但正如许多科普文章中老生常谈的那样，模型在真正学习过程中要处理的并不是自然语言的文本，而是一组以整数序列形式表示的 token id。这一数据格式的转换是在哪里完成的呢？在接下来的这一节中，我们就要来补上这条从文本到向量的前置链路。
 
-### 分词与词表（Tokenizer）
+### 分词与词表
 
-Transformer 面对的原始输入是文本，而模型内部的一切计算都发生在向量上。在两者之间还隔着一步：**分词（Tokenization）**。
+众所周知，模型面对的原始输入是基于自然语言的文本，但其内部执行的一切计算都发生在向量上。在两者之间还隔着一个关键的前置操作：**分词（Tokenization）**。用专业术语说，我们将执行这个前置操作的模块称为**分词器（Tokenizer）**，它的任务是先把输入端接收到的文本切分成一串 token，然后为每个 token 分配一个词表内的整数 id。
 
-分词器把一段文本切分成一串 token，并为每个 token 分配一个词表内的整数 id。现代 LLM 普遍采用**子词（subword）**方案：高频词整体成词，低频词拆成更小的片段，从而在词表大小与序列长度之间取得平衡。三种主流实现可以归为：
+现代 LLM 普遍采用的是**子词（subword）**方案，具体来说就是：高频词整体成词，低频词拆成更小的片段，从而在词表大小与序列长度之间取得平衡。以下是这种方案的三种主流实现方式：
 
 - **BPE（Byte Pair Encoding）**（[Sennrich et al., 2016](https://arxiv.org/abs/1508.07909)）：从字节或字符出发，反复合并出现频率最高的相邻符号对。GPT-2 及其后的 OpenAI 系列都基于它。
 - **SentencePiece / Unigram**（[Kudo & Richardson, 2018](https://aclanthology.org/D18-2012/)）：把 “子词切分” 建模为一个概率模型，直接学出词表，而不是依赖固定的合并规则。Llama 2 采用 SentencePiece，T5 采用 Unigram。
 - **WordPiece**：Google 为 BERT 开发的分词算法，合并规则与 BPE 类似，但以似然准则选择合并对象（算法细节见 [BERT 官方仓库的 Tokenization 说明](https://github.com/google-research/bert/blob/master/README.md#tokenization)；该算法在工程实现层面的分析与优化可参见 [Song et al., 2021](https://aclanthology.org/2021.emnlp-main.160/)）。
 
-Llama 3 起改用 tiktoken 风格的 BPE，词表从 32000 扩到了 128256。
+在这里，词表大小 $\lvert V \rvert$ 直接决定了三件事：**嵌入表的行数**（$\lvert V \rvert \times d$）、**输出层投影的宽度**（$d \times \lvert V \rvert$），以及**同一段文本被切出的 token 数**。词表越大，序列越短，注意力矩阵的规模越小；但输出端的 softmax 需要在每个位置遍历整个词表，词表过大会直接推高显存占用与推理延迟。实践中的取值大致是：GPT-2 为 50257，Llama 2（[Touvron et al., 2023](https://arxiv.org/abs/2307.09288)）为 32000，Llama 3（[Dubey et al., 2024](https://arxiv.org/abs/2407.21783)）为 128256。Llama 3 起改用 tiktoken 风格的 BPE，词表从 32000 扩到了 128256。
 
-词表大小 $\lvert V \rvert$ 直接决定了三件事：**嵌入表的行数**（$\lvert V \rvert \times d$）、**输出层投影的宽度**（$d \times \lvert V \rvert$），以及**同一段文本被切出的 token 数**。词表越大，序列越短，注意力矩阵的规模越小；但输出端的 softmax 需要在每个位置遍历整个词表，词表过大会直接推高显存占用与推理延迟。实践中的取值大致是：GPT-2 为 50257，Llama 2（[Touvron et al., 2023](https://arxiv.org/abs/2307.09288)）为 32000，Llama 3（[Dubey et al., 2024](https://arxiv.org/abs/2407.21783)）为 128256。
-
-还有一点与中文使用者直接相关：**中文的 token 效率高度依赖预训练词表**。同一句中文，切分结果可能是一个 token，也可能被拆成十几个字节级碎片。主流做法是**字节级回退（byte-level fallback）**——保证任何字符都能被表示——代价是罕见字会占用远多于一个 token 的长度。
-
-这个代价有多大，可以实测。用 [tiktoken](https://github.com/openai/tiktoken) 的 `cl100k_base` 词表（GPT-4 与 GPT-3.5 Turbo 使用的 BPE 词表）切几段文本，结果如下：
+另外，与中文使用者直接相关的是：**中文的 token 效率高度依赖预训练词表**。同一句中文，切分结果可能是一个 token，也可能被拆成十几个字节级碎片。主流做法是**字节级回退（byte-level fallback）**，这种做法可以保证任何字符都能被表示，但代价是罕见字会占用远多于一个 token 的长度，至于这个代价具体有多大，我们可以进行一些实际测试，例如使用 [tiktoken](https://github.com/openai/tiktoken) 的 `cl100k_base` 词表（GPT-4 与 GPT-3.5 Turbo 使用的 BPE 词表）切几段文本，可以得到如下结果：
 
 - `Hello, world!` → 4 个 token；
 - `The quick brown fox jumps over the lazy dog.` → 10 个 token；
 - `深度学习的训练与评估`（10 个汉字）→ **15 个 token**，比字符数还多；
 - `猫 坐在 垫子上`（8 个字符，含两个空格）→ 12 个 token。
 
-差别来自词表对不同语言的覆盖程度：常用英文单词通常已在词表里，而常见汉字往往不在。字节级回退把一个汉字的 UTF-8 编码（3 字节）拆成字节级 token，实测中一个汉字会占 1–3 个 token 不等（`度`、`学`、`的` 等字恰好在词表里，只占 1 个；`猫`、`垫` 则被拆成 3 个），因此 token 数可能**超过**字符数。序列长度 $n$ 又直接决定注意力矩阵的 $n \times n$ 规模，因此词表对中文的覆盖程度，最终会转化为训练与推理成本上的差距——这正是面向中文的模型往往配更大词表、也更依赖字节级词表的原因。
+以上差别来自词表对不同语言的覆盖程度：常用英文单词通常已在词表里，而常见汉字往往不在。字节级回退把一个汉字的 UTF-8 编码（3 字节）拆成字节级 token，实测中一个汉字会占 1–3 个 token 不等（`度`、`学`、`的` 等字恰好在词表里，只占 1 个；`猫`、`垫` 则被拆成 3 个），因此 token 数可能**超过**字符数。序列长度 $n$ 又直接决定注意力矩阵的 $n \times n$ 规模，因此词表对中文的覆盖程度，最终会转化为训练与推理成本上的差距——这正是面向中文的模型往往配更大词表、也更依赖字节级词表的原因。
 
-词表版本本身也在改善这一点：把上面那句中文换成较新的 `o200k_base` 词表，token 数从 15 降到 8。中文分词效率的提升最终要靠词表迭代来完成，而不只是靠算法。
+当然了，随着词表版本的更新，这一问题也在逐步得到改善，例如，我们用较新版本的 `o200k_base` 词表重新测试上面的中文语句，就会看到对应的 token 数从 15 降到 8。中文分词效率的提升最终要靠词表迭代来完成，而不只是靠算法。
 
-有了 token id，才能进入嵌入层，这正是下一节要处理的事情。
+接下来，我们的任务就是把这些 token 的 id 送进嵌入层，并把它们映射到向量空间。
 
 ### 输入嵌入与输出层
 
-前面讨论的网络内部结构（注意力、FFN、残差与归一化）还缺少最外层的输入与输出：一个完整的 Transformer，还需要先把文本变成向量，再把向量变回词表上的概率。
+一个完整的 Transformer 架构，除了前面介绍的神经网络内部结构（注意力、FFN、残差与归一化）之外，还需要最外层的输入与输出：它得先把文本变成向量，再把向量变回词表上的概率。具体流程如下：
 
-**输入端**先把离散的 token 变成向量：每个 token 通过查表得到词嵌入，再与位置编码相加，最终得到序列矩阵 $X \in \mathbb{R}^{n \times d}$：
+1. **输入端**先把离散的 token 变成向量：每个 token 通过查表得到词嵌入，再与位置编码相加，最终得到序列矩阵 $X \in \mathbb{R}^{n \times d}$：
 
-$$
-X = \text{Embedding}(x_1, \dots, x_n) + PE
-$$
+    $$
+    X = \text{Embedding}(x_1, \dots, x_n) + PE
+    $$
 
-**输出端**（以现代 LLM 普遍采用的 Decoder-only 架构为例）把最后一层的隐状态投影回词表空间，再经 softmax 得到下一个 token 的概率分布：
+2. **输出端**（以现代 LLM 普遍采用的仅解码器架构为例）把最后一层的隐状态投影回词表空间，再经 softmax 得到下一个 token 的概率分布：
 
-$$
-P(x_{t+1}) = \text{softmax}(H_{\text{final}} W^E + b)
-$$
+    $$
+    P(x_{t+1}) = \text{softmax}(H_{\text{final}} W^E + b)
+    $$
 
-其中 $H_{\text{final}} \in \mathbb{R}^{n \times d}$ 是最后一层的输出，$W^E$ 的形状是 $d \times \lvert V \rvert$（$\lvert V \rvert$ 为词表大小）。实践中常与输入嵌入矩阵共享权重（weight tying）。若输入嵌入表记作 $E \in \mathbb{R}^{\lvert V \rvert \times d}$，则共享时 $W^E = E^\top$，以节省参数量。
+其中，$H_{\text{final}} \in \mathbb{R}^{n \times d}$ 是最后一层的输出，$W^E$ 的形状是 $d \times \lvert V \rvert$（$\lvert V \rvert$ 为词表大小）。实践中常与输入嵌入矩阵共享权重（weight tying）。若输入嵌入表记作 $E \in \mathbb{R}^{\lvert V \rvert \times d}$，则共享时 $W^E = E^\top$，以节省参数量。
 
 | 组件 | 作用 | 输出形状（序列长度 $n$、模型维度 $d$） |
 |---|---|---|
@@ -667,11 +663,11 @@ class MultiHeadSelfAttention(nn.Module):
 | `tests/test_transformer_minimal.py` | 10 个用例，逐条验证因果性、Padding Mask、KV Cache 一致性、GQA 分组映射、RoPE 相对性质等 |
 | `README.md` | 安装运行方式、实现要点与踩坑记录 |
 
-在这个项目中，我为上一节演示的最小实现补齐了之前被刻意省略的**Padding Mask**、**Attention Dropout**、**KV Cache**这三个工程必备项，并把前面提到的 **RoPE**、**GQA**、**RMSNorm**、**SwiGLU** 做成了可选开关（`use_rope`、`n_kv_head`、`norm="rms"`、`swiglu=True`）。然后，该项目在我这台计算机（ASUS NUC 14 Pro）上的执行结果是：CPU 上约 2 秒完成 300 步训练，loss 从 3.46 降到 0.002，模型能稳定复现语料模式；10 个测试用例全部通过，具体如图 10 所示。
+在这个项目中，我为上一节演示的最小实现补齐了之前被刻意省略的**Padding Mask**、**Attention Dropout**、**KV Cache**这三个工程必备项，并把前面提到的 **RoPE**、**GQA**、**RMSNorm**、**SwiGLU** 做成了可选开关（`use_rope`、`n_kv_head`、`norm="rms"`、`swiglu=True`）。然后，该项目在我这台计算机（ASUS NUC 14 Pro AI）上的执行结果是：CPU 上约 2 秒完成 300 步训练，loss 从 3.46 降到 0.002，模型能稳定复现语料模式；10 个测试用例全部通过，具体如图 10 所示。
 
 ![图 10](./img/transformer-10-framework-test-cases.png)
 
-**图 10** 配套代码在 ASUS NUC 14 Pro 上的执行结果
+**图 10** 配套代码在 ASUS NUC 14 Pro AI 上的执行结果
 
 在这里，有四个容易写错、也最值得对照代码细看的地方是需要特别留意的，它们分别是：
 
