@@ -78,7 +78,7 @@ def test_pass_rate(rounds):
 
 
 def introduced_defects(rounds):
-    """引入缺陷数：所有轮次新增缺陷之和（不做任何美化）。"""
+    """新增 bug 数：所有轮次新增 bug 之和（不做任何美化）。"""
     return sum(int(r.get("new_defects", 0)) for r in rounds)
 
 
@@ -139,7 +139,7 @@ def check_falsification(rounds):
         changed = int(r.get("changed_lines", 0))
         defects = int(r.get("new_defects", 0))
         if changed > 0 and defects > changed / 3.0:
-            triggered.append("存在单轮新引入缺陷超过改动代码行数三分之一的轮次")
+            triggered.append("存在单轮新增 bug 数超过改动代码行数三分之一的轮次")
             break
 
     if m["introduced_defects"] > 0 and not m["rollback_cost"]["commits"]:

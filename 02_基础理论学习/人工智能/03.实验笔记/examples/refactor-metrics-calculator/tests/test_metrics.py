@@ -95,7 +95,7 @@ def test_falsification_triggers_on_defect_overflow():
     broken = [dict(r) for r in rounds]
     broken[2] = dict(broken[2], new_defects=100, changed_lines=10)
     triggered = metrics.check_falsification(broken)
-    assert any("引入缺陷" in t for t in triggered), triggered
+    assert any("新增 bug" in t for t in triggered), triggered
 
 
 def test_compute_all_covers_six_metrics():
