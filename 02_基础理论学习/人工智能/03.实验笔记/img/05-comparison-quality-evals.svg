@@ -3,10 +3,10 @@
 <rect x="0" y="0" width="1600" height="900" fill="#F5E6C8"/>
 <text x="800" y="84" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="44" fill="#6B4423" text-anchor="middle" font-weight="bold">三次质量评估的九维度对比</text>
 <line x1="600" y1="108" x2="1000" y2="108" stroke="#D97A47" stroke-width="5" stroke-linecap="round"/>
-<text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">5.6 → 8.6 → 8.7，同一套尺子量了三次</text>
+<text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">5.7 → 8.6 → 8.7，同一套尺子量了三次</text>
 <rect x="90" y="220" width="460" height="380" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
 <text x="114" y="272" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">第一次评估</text>
-<text x="320" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="84" fill="#5A8AAA" text-anchor="middle" font-weight="bold">5.6</text>
+<text x="320" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="84" fill="#5A8AAA" text-anchor="middle" font-weight="bold">5.7</text>
 <text x="320" y="424" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">总分 / 10</text>
 <text x="320" y="480" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">实验开始前</text>
 <text x="320" y="518" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">文档 9.0 是唯一亮点</text>

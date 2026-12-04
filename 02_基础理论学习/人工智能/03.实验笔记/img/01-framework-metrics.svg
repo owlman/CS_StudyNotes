@@ -14,7 +14,7 @@
 <rect x="570" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
 <text x="594" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#D97A47" text-anchor="start" font-weight="bold">六项指标</text>
 <text x="594" y="304" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">任务完成率、人工干预频率、</text>
-<text x="594" y="342" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">验证通过率、引入缺陷数、</text>
+<text x="594" y="342" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">验证通过率、新增 bug 数、</text>
 <text x="594" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">回退成本、收益对比</text>
 <rect x="1080" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
 <text x="1104" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#7A8C6F" text-anchor="start" font-weight="bold">判定线与边界</text>
