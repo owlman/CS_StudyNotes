@@ -6,11 +6,11 @@
 <text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">目的、指标、测量口径、判定线各归其位</text>
 <rect x="60" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
 <text x="84" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">三个问题</text>
-<text x="84" y="304" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题一：怎样把需求变成</text>
-<text x="84" y="342" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">可验收的任务？</text>
-<text x="84" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题二：怎样让 Agent 的产出</text>
-<text x="84" y="418" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">可被验证？</text>
-<text x="84" y="456" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题三：这次实验值不值得做？</text>
+<text x="84" y="300" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题一：怎样把需求变成</text>
+<text x="84" y="334" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">可验收的任务？</text>
+<text x="84" y="368" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题二：怎样让 Agent 的产出</text>
+<text x="84" y="402" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">可被验证？</text>
+<text x="84" y="436" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题三：这次实验值不值得做？</text>
 <rect x="570" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
 <text x="594" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#D97A47" text-anchor="start" font-weight="bold">六项指标</text>
 <text x="594" y="304" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">任务完成率、人工干预频率、</text>
