@@ -6,11 +6,17 @@
 <text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">目的、指标、测量口径、判定线各归其位</text>
 <rect x="60" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
 <text x="84" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">三个问题</text>
-<text x="84" y="300" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题一：怎样把需求变成</text>
-<text x="84" y="334" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">可验收的任务？</text>
-<text x="84" y="368" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题二：怎样让 Agent 的产出</text>
-<text x="84" y="402" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">可被验证？</text>
-<text x="84" y="436" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题三：这次实验值不值得做？</text>
+<text x="84" y="300" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题一：在项目中引入 Agent 工具的</text>
+<text x="84" y="328" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">必要性有无实际数据支撑？</text>
+<text x="84" y="356" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题二：在项目中引入 Agent 工具的</text>
+<text x="84" y="384" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">收益是否足以覆盖不确定性成本？</text>
+<text x="84" y="412" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题三：如果 Agent 工具失控，</text>
+<text x="84" y="440" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">项目的工程状态能否无损回退？</text>
+
+
+
+
+
 <rect x="570" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
 <text x="594" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#D97A47" text-anchor="start" font-weight="bold">六项指标</text>
 <text x="594" y="304" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">任务完成率、人工干预频率、</text>
@@ -32,5 +38,5 @@
 <text x="84" y="692" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#4A3B2A" text-anchor="start" font-weight="normal">表 3 规定每个指标怎么量 →</text>
 <text x="84" y="730" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#4A3B2A" text-anchor="start" font-weight="normal">表 4 给出否证条件与判定线 →</text>
 <text x="84" y="768" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#4A3B2A" text-anchor="start" font-weight="normal">《实验分析》逐条对照实际结果</text>
-<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文《实验设计》表 1 ~ 表 4</text>
+<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文《实验设计》表 1 ~ 表 3 与《实验分析》表 4</text>
 </svg>
