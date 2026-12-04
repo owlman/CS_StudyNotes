@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<title>闪烁问题的三层根因与修复方案</title>
+<rect x="0" y="0" width="1600" height="900" fill="#F5E6C8"/>
+<text x="800" y="84" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="44" fill="#6B4423" text-anchor="middle" font-weight="bold">闪烁问题的三层根因与修复方案</text>
+<line x1="600" y1="108" x2="1000" y2="108" stroke="#D97A47" stroke-width="5" stroke-linecap="round"/>
+<text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">把肉眼可见的闪烁变成可计数的数字</text>
+<rect x="600" y="190" width="400" height="110" rx="14" fill="#FFF8E8" stroke="#6B4423" stroke-width="3"/>
+<text x="624" y="242" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="28" fill="#6B4423" text-anchor="start" font-weight="bold">症状：按下键棋盘闪烁</text>
+<line x1="800" y1="305" x2="800" y2="331" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="800,345 792,328 807,328" fill="#D97A47"/>
+<line x1="800" y1="345" x2="334" y2="345" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="320,345 336,337 336,352" fill="#D97A47"/>
+<line x1="800" y1="345" x2="786" y2="345" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="800,345 783,352 783,337" fill="#D97A47"/>
+<line x1="800" y1="345" x2="1266" y2="345" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="1280,345 1263,352 1263,337" fill="#D97A47"/>
+<rect x="120" y="360" width="400" height="130" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+<text x="144" y="412" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">根因一</text>
+<text x="144" y="454" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">擦除与重绘之间的间隙</text>
+<rect x="600" y="360" width="400" height="130" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+<text x="624" y="412" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">根因二</text>
+<text x="624" y="454" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">Windows 先擦背景再重画</text>
+<rect x="1080" y="360" width="400" height="130" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+<text x="1104" y="412" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">根因三</text>
+<text x="1104" y="454" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">脏矩形偏移算错了 4 格</text>
+<line x1="320" y1="495" x2="320" y2="526" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="320,540 312,523 327,523" fill="#D97A47"/>
+<line x1="800" y1="495" x2="800" y2="526" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="800,540 792,523 807,523" fill="#D97A47"/>
+<line x1="1280" y1="495" x2="1280" y2="526" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="1280,540 1272,523 1287,523" fill="#D97A47"/>
+<rect x="120" y="550" width="400" height="130" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
+<text x="144" y="602" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#7A8C6F" text-anchor="start" font-weight="bold">修复一</text>
+<text x="144" y="644" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">递归开启双缓冲</text>
+<rect x="600" y="550" width="400" height="130" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
+<text x="624" y="602" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#7A8C6F" text-anchor="start" font-weight="bold">修复二</text>
+<text x="624" y="644" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">追加 Opaque 与不透明样式</text>
+<rect x="1080" y="550" width="400" height="130" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
+<text x="1104" y="602" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#7A8C6F" text-anchor="start" font-weight="bold">修复三</text>
+<text x="1104" y="644" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">改为整块重绘</text>
+<text x="800" y="725" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="28" fill="#4A3B2A" text-anchor="middle" font-weight="normal">闪烁频率用 WM_ERASEBKGND 计数量化，而不是靠肉眼判断</text>
+<rect x="220" y="755" width="1160" height="74" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+<text x="244" y="807" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#D97A47" text-anchor="start" font-weight="bold">实测：闪烁 90 次/秒 → 79 次/秒，且无残影</text>
+<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文附录 A 闪烁问题的定位与量化</text>
+</svg>

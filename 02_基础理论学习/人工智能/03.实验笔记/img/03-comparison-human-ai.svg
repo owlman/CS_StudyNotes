@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<title>Agent 与人工的分工</title>
+<rect x="0" y="0" width="1600" height="900" fill="#F5E6C8"/>
+<text x="800" y="84" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="44" fill="#6B4423" text-anchor="middle" font-weight="bold">Agent 与人工的分工</text>
+<line x1="600" y1="108" x2="1000" y2="108" stroke="#D97A47" stroke-width="5" stroke-linecap="round"/>
+<text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">自主不等于放任，介入也不等于返工</text>
+<rect x="80" y="220" width="700" height="300" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+<text x="104" y="272" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">Agent 独立完成的部分</text>
+<text x="104" y="314" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">定位闪烁的三个根因并给出量化</text>
+<text x="104" y="352" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">补齐单元测试框架与 CI 流水线</text>
+<text x="104" y="390" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">修掉历史遗留的脏矩形偏移 bug</text>
+<text x="104" y="428" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">文档、门面、双语与构建产物补全</text>
+<text x="104" y="466" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">把每轮改动切成可回退的 commit</text>
+<rect x="820" y="220" width="700" height="300" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+<text x="844" y="272" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#D97A47" text-anchor="start" font-weight="bold">人工介入的三种形态</text>
+<text x="844" y="314" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">拍板：给方向与取舍，例如是否公开仓库</text>
+<text x="844" y="352" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">指出口径错误，例如闭环率的定义</text>
+<text x="844" y="390" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">兜底：接管 Agent 反复做不好的实现</text>
+<text x="844" y="428" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">兜底只发生在确定性与可验证的缺口上</text>
+<line x1="795" y1="370" x2="801" y2="370" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="815,370 798,377 798,362" fill="#D97A47"/>
+<text x="800" y="640" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="28" fill="#4A3B2A" text-anchor="middle" font-weight="normal">验收始终交给确定性测试器，而不是交给人的主观判断</text>
+<rect x="80" y="690" width="1440" height="130" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
+<text x="104" y="742" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#7A8C6F" text-anchor="start" font-weight="bold">分工在附录 B 的二十一节里逐节留痕</text>
+<text x="104" y="784" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">哪一节是 Agent 独立完成、哪一节有人拍板，都写在改造实录里</text>
+<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文《实验分析》人工介入的实际形态</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<title>三次质量评估的九维度对比</title>
+<rect x="0" y="0" width="1600" height="900" fill="#F5E6C8"/>
+<text x="800" y="84" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="44" fill="#6B4423" text-anchor="middle" font-weight="bold">三次质量评估的九维度对比</text>
+<line x1="600" y1="108" x2="1000" y2="108" stroke="#D97A47" stroke-width="5" stroke-linecap="round"/>
+<text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">5.6 → 8.6 → 8.7，同一套尺子量了三次</text>
+<rect x="90" y="220" width="460" height="380" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+<text x="114" y="272" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">第一次评估</text>
+<text x="320" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="84" fill="#5A8AAA" text-anchor="middle" font-weight="bold">5.6</text>
+<text x="320" y="424" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">总分 / 10</text>
+<text x="320" y="480" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">实验开始前</text>
+<text x="320" y="518" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">文档 9.0 是唯一亮点</text>
+<text x="320" y="556" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">可测试性 3.5、性能 4.5</text>
+<rect x="590" y="220" width="460" height="380" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+<text x="614" y="272" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#D97A47" text-anchor="start" font-weight="bold">第二次评估</text>
+<text x="820" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="84" fill="#D97A47" text-anchor="middle" font-weight="bold">8.6</text>
+<text x="820" y="424" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">总分 / 10</text>
+<text x="820" y="480" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">八轮实验之后</text>
+<text x="820" y="518" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">可测试性 9.0、性能 9.0</text>
+<text x="820" y="556" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">工程化 8.5、体验 7.5</text>
+<rect x="1090" y="220" width="460" height="380" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
+<text x="1114" y="272" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#7A8C6F" text-anchor="start" font-weight="bold">第三次评估</text>
+<text x="1320" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="84" fill="#7A8C6F" text-anchor="middle" font-weight="bold">8.7</text>
+<text x="1320" y="424" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">总分 / 10</text>
+<text x="1320" y="480" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">第 14 轮之后</text>
+<text x="1320" y="518" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">可复现截图与极端数值</text>
+<text x="1320" y="556" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal">剩余短板：音效与缩放</text>
+<text x="800" y="690" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="28" fill="#4A3B2A" text-anchor="middle" font-weight="normal">九维度框架前后一致，因此三次评估可以直接对照</text>
+<rect x="90" y="730" width="1420" height="110" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+<text x="114" y="782" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#D97A47" text-anchor="start" font-weight="bold">完整记录在附录 C 的两小节里</text>
+<text x="114" y="824" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">每次评估都写清了扣分理由，而不是只给一个分数</text>
+<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文附录 C 第一次与第二次评估、第三次评估与结论</text>
+</svg>

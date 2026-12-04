@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<title>实验设计的指标框架</title>
+<rect x="0" y="0" width="1600" height="900" fill="#F5E6C8"/>
+<text x="800" y="84" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="44" fill="#6B4423" text-anchor="middle" font-weight="bold">实验设计的指标框架</text>
+<line x1="600" y1="108" x2="1000" y2="108" stroke="#D97A47" stroke-width="5" stroke-linecap="round"/>
+<text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">目的、指标、测量口径、判定线各归其位</text>
+<rect x="60" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+<text x="84" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#5A8AAA" text-anchor="start" font-weight="bold">三个问题</text>
+<text x="84" y="304" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题一：怎样把需求变成</text>
+<text x="84" y="342" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">可验收的任务？</text>
+<text x="84" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题二：怎样让 Agent 的产出</text>
+<text x="84" y="418" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">可被验证？</text>
+<text x="84" y="456" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">问题三：这次实验值不值得做？</text>
+<rect x="570" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+<text x="594" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#D97A47" text-anchor="start" font-weight="bold">六项指标</text>
+<text x="594" y="304" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">任务完成率、人工干预频率、</text>
+<text x="594" y="342" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">验证通过率、引入缺陷数、</text>
+<text x="594" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">回退成本、收益对比</text>
+<rect x="1080" y="210" width="460" height="250" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
+<text x="1104" y="262" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#7A8C6F" text-anchor="start" font-weight="bold">判定线与边界</text>
+<text x="1104" y="304" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">判定线事后回溯锁定，</text>
+<text x="1104" y="342" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">不预注册、不掩饰；</text>
+<text x="1104" y="380" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">结论只适用于约 700 行级</text>
+<text x="1104" y="418" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">的遗留桌面项目</text>
+<line x1="525" y1="335" x2="551" y2="335" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="565,335 548,342 548,327" fill="#D97A47"/>
+<line x1="1035" y1="335" x2="1061" y2="335" stroke="#D97A47" stroke-width="4" stroke-linecap="round"/>
+<polygon points="1075,335 1058,342 1058,327" fill="#D97A47"/>
+<rect x="60" y="560" width="1480" height="230" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+<text x="84" y="612" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#D97A47" text-anchor="start" font-weight="bold">从问题到判定线的四步链条</text>
+<text x="84" y="654" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#4A3B2A" text-anchor="start" font-weight="normal">表 2 定义指标与归属关系 →</text>
+<text x="84" y="692" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#4A3B2A" text-anchor="start" font-weight="normal">表 3 规定每个指标怎么量 →</text>
+<text x="84" y="730" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#4A3B2A" text-anchor="start" font-weight="normal">表 4 给出否证条件与判定线 →</text>
+<text x="84" y="768" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#4A3B2A" text-anchor="start" font-weight="normal">《实验分析》逐条对照实际结果</text>
+<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文《实验设计》表 1 ~ 表 4</text>
+</svg>
