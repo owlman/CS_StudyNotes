@@ -38,8 +38,9 @@
 <rect x="1080" y="550" width="400" height="130" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
 <text x="1104" y="602" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="30" fill="#7A8C6F" text-anchor="start" font-weight="bold">修复三</text>
 <text x="1104" y="644" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">改为整块重绘</text>
-<text x="800" y="725" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="28" fill="#4A3B2A" text-anchor="middle" font-weight="normal">闪烁频率用 WM_ERASEBKGND 计数量化，而不是靠肉眼判断</text>
-<rect x="220" y="755" width="1160" height="74" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
-<text x="244" y="807" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#D97A47" text-anchor="start" font-weight="bold">实测：闪烁 90 次/秒 → 79 次/秒，且无残影</text>
-<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文附录 A 闪烁问题的定位与量化</text>
+<rect x="220" y="698" width="1160" height="142" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+<text x="244" y="736" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#6B4423" text-anchor="start" font-weight="bold">量化手段：用 WM 消息计数替代肉眼判断</text>
+<text x="244" y="778" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#D97A47" text-anchor="start" font-weight="bold">WM_ERASEBKGND：90 次 → 1 次（只剩样式生效前那一次）</text>
+<text x="244" y="818" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="start" font-weight="normal">WM_PAINT：89 次 → 79 次，帧数守恒、画面无残影</text>
+<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文附录 A 的「根因定位」与「修复效果」两节</text>
 </svg>

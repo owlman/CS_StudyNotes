@@ -3,7 +3,7 @@
 <rect x="0" y="0" width="1600" height="900" fill="#F5E6C8"/>
 <text x="800" y="84" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="44" fill="#6B4423" text-anchor="middle" font-weight="bold">十四轮改造与用例数演进</text>
 <line x1="600" y1="108" x2="1000" y2="108" stroke="#D97A47" stroke-width="5" stroke-linecap="round"/>
-<text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">实验窗口 2026-11-07 ~ 2026-11-11，共 44 个 commit</text>
+<text x="800" y="146" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="24" fill="#4A3B2A" text-anchor="middle" font-weight="normal" font-style="italic">实验窗口 2026-11-07 ~ 2026-11-11，共 44 个 commit（含 4 个基线）</text>
 <rect x="220" y="446" width="150" height="204" rx="8" fill="#EBD3A8" stroke="#D97A47" stroke-width="3"/>
 <text x="295" y="428" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="34" fill="#6B4423" text-anchor="middle" font-weight="bold">44</text>
 <text x="295" y="692" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#4A3B2A" text-anchor="middle" font-weight="normal">第 5 轮</text>
@@ -22,6 +22,6 @@
 <line x1="140" y1="650" x2="1460" y2="650" stroke="#4A3B2A" stroke-width="4" stroke-linecap="round"/>
 <rect x="140" y="730" width="1320" height="110" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
 <text x="164" y="782" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#7A8C6F" text-anchor="start" font-weight="bold">用例从 44 条增到 86 条</text>
-<text x="164" y="824" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">用例集随实验扩充，跨轮的通过率不可比 —— 这一点写在《适用范围》里</text>
-<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文《实验过程》十四轮改造概览表</text>
+<text x="164" y="824" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">用例集随实验扩充，跨轮的通过率不可比 —— 这一条写在正文的「适用范围」一节</text>
+<text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文「实验过程」一节的十四轮改造概览表（表 4）</text>
 </svg>
