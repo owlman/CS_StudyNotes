@@ -168,8 +168,8 @@
       "commits": 3,
       "changed_lines": 190,
       "clean_build_seconds": 12,
-      "full_repaint_ms": 0.1261,
-      "dirty_repaint_ms": 0.0009
+      "full_repaint_ms": 0.125,
+      "dirty_repaint_ms": 0.002
     },
     {
       "round": 14,
