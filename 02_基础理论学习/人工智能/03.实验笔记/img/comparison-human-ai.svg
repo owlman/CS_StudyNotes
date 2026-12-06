@@ -21,7 +21,7 @@
 <polygon points="815,370 798,377 798,362" fill="#D97A47"/>
 <text x="800" y="640" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="28" fill="#4A3B2A" text-anchor="middle" font-weight="normal">验收始终交给确定性测试器，而不是交给人的主观判断</text>
 <rect x="80" y="690" width="1440" height="130" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
-<text x="104" y="742" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#7A8C6F" text-anchor="start" font-weight="bold">分工在附录 B 的二十一节里逐节留痕</text>
+<text x="104" y="742" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="26" fill="#7A8C6F" text-anchor="start" font-weight="bold">分工在附录 B 的十九节里逐节留痕</text>
 <text x="104" y="784" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#4A3B2A" text-anchor="start" font-weight="normal">哪一节是 Agent 独立完成、哪一节有人拍板，都写在改造实录里</text>
 <text x="800" y="862" font-family="'PingFang SC','Microsoft YaHei','Hiragino Sans GB','WenQuanYi Micro Hei',sans-serif" font-size="22" fill="#8A7B63" text-anchor="middle" font-weight="normal" font-style="italic">数据来源：本文《实验分析》人工介入的实际形态</text>
 </svg>
