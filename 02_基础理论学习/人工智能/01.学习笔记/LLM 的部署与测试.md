@@ -953,7 +953,7 @@ uv sync
 uv run pytest -v
 ```
 
-预期结果是 6 个测试文件、共 25 个测试用例（2026-12 用 `uv run pytest --collect-only` 实收：`test_ambiguous_prompt.py` 6 例、`test_basic_call.py` 7 例、`test_knowledge_boundary.py` 4 例、`test_latency.py` 3 例、`test_nondeterminism.py` 3 例、`test_streaming.py` 2 例；笔记初稿记的 17 例是更早的版本），`pytest` 汇总行形如 `25 passed in xx.xxs`。这些用例断言的是回答的形态（非空、长度下限、关键词命中），不判断答得对不对 —— 被测模型的行为会随版本与采样设置漂移，把 “某次回答正好符合预期” 写成断言，换台机器就会变成红叉（`examples/llm_tests/README.md` 里记了一个用长度阈值误伤正确答案的实例）。整包跑完在本机实测 80~106 s（2026-12 多次运行的汇总行读数；冷启动、需要先装载模型时会明显更久），单个文件 `test_ambiguous_prompt.py` 约 23 s。若中途报错，读者应优先排查以下两点：
+预期结果是 6 个测试文件、共 25 个测试用例（2026-12 用 `uv run pytest --collect-only` 实收：`test_ambiguous_prompt.py` 6 例、`test_basic_call.py` 7 例、`test_knowledge_boundary.py` 4 例、`test_latency.py` 3 例、`test_nondeterminism.py` 3 例、`test_streaming.py` 2 例；笔记初稿记的 17 例是更早的版本），`pytest` 汇总行形如 `25 passed in xx.xxs`。这些用例断言的是回答的形态（非空、长度下限、关键词命中），不判断答得对不对 —— 被测模型的行为会随版本与采样设置漂移，把 “某次回答正好符合预期” 写成断言，换台机器就会变成红叉（`examples/llm_tests/README.md` 里记了一个用长度阈值误伤正确答案的实例）。整包跑完在本机实测 74~106 s（2026-12 多次运行的汇总行读数；冷启动、需要先装载模型时会明显更久），单个文件 `test_ambiguous_prompt.py` 约 23 s。若中途报错，读者应优先排查以下两点：
 
 1. 本机 Ollama 是否已启动、且 `ollama list` 能看到模型（默认 `llama3.2:3b`，可用环境变量 `OLLAMA_MODEL` 覆盖）。
 2. 代理环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY`）是否干扰了本地回环请求（这正是本文 “局域网部署的一个坑” 一节讨论过的问题）。
@@ -1246,7 +1246,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 - **推理计算量**：每 token 的矩阵乘加次数，与激活参数近似成正比。30B-A3B 的激活参数（3.3B）略低于 `qwen3:8b` 的 8.2B，因此单 token 的计算量应当介于 3B dense 与 8B dense 之间。
 - **内存带宽与访存开销**：每 token 需要从内存搬进计算单元的字节数。MoE 在这里是双向的：单个 token 只读被选中的 8 个专家，但不同 token 选中的专家不同，长期看整个专家池都会被反复访问；而且这种读取是按索引散取的，不像 dense 那样可以顺序扫过大段连续权重。
 
-> [!NOTE] **常见误读**：把 “A3B” 读成 “3B 模型的显存需求”。正确的读法是 —— **显存 / 内存预算按总参数算，速度预算按激活参数算**。用 3B 量的内存去规划 30B-A3B，会在加载阶段就失败：MoE 省的是计算与访存，不是存储，128 个专家的权重一个都不能少。
+> [!NOTE] **常见误读**：把 “A3B” 读成 “3B 模型的显存需求”。正确的读法是：**显存 / 内存预算按总参数算，速度预算按激活参数算**。用 3B 量的内存去规划 30B-A3B，会在加载阶段就失败：MoE 省的是计算与访存，不是存储，128 个专家的权重一个都不能少。
 
 除模型结构之外，实际推理性能还受以下几项影响。它们与参数量无关，却常常是决定性因素：
 

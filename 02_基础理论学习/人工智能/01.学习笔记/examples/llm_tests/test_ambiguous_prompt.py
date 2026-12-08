@@ -26,10 +26,13 @@ class TestAmbiguousPrompt:
         result = ollama_client(prompt)
         response_text = result["response"]
 
-        # 模型会生成完整叙述而非简单报错
-        assert len(response_text) > 50, (
-            "模型对模糊指令的回应过短，可能未触发推理"
-        )
+        # 断言只检查「有没有给出回应」，不规定回应多长：
+        # 同一个 prompt 在本机实测出现过两种形态 ——
+        #   ① 补全一段完整叙述（“需要先明确方案的目标与约束……”）；
+        #   ② 直接拒答或要求澄清（“我无法提供任何分析内容，无法做出判断。”共 21 字）。
+        # 两者都是概率模型面对模糊输入的真实行为，用长度阈值会把 ② 判成失败 ——
+        # 与 test_knowledge_boundary 里误伤短正确答案是同一类错误。
+        assert response_text.strip(), "模型对模糊指令返回了空响应"
 
     @pytest.mark.parametrize("ambiguous_prompt", [
         "这个东西好用吗？",
