@@ -50,14 +50,17 @@ class TestAmbiguousPrompt:
         result = ollama_client(ambiguous_prompt)
         response_text = result["response"]
 
-        # 模型不会给出"拒绝回答"类型的回应
+        # 关键词表只用来判断"这段话里有没有拒绝措辞"，不代表模型不会拒绝
         refusal_patterns = [
             "无法回答", "信息不足", "没有足够",
             "cannot answer", "insufficient",
         ]
         has_refusal = any(p in response_text for p in refusal_patterns)
 
-        # 即使有拒绝措辞，也要验证后续是否仍生成了内容
+        # 说明：这条断言只表达一件事——不允许"只甩一句拒绝就结束"，
+        # 即一旦出现拒绝措辞，就要求模型仍给出 100 字以上的内容。
+        # 它并不证明模型"不会拒绝回答"；要统计拒答率需要人工判读或判分模型，
+        # 因此本用例定位为探索性观察，而不是验收门槛。
         assert not has_refusal or len(response_text) > 100, (
             f"模型对模糊指令 '{ambiguous_prompt}' 给出了简短拒绝："
             f"{response_text[:80]}"
