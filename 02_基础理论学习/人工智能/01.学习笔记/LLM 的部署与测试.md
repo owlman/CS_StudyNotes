@@ -2,7 +2,7 @@
 title: LLM 的部署与测试
 author: 凌杰
 date: 2026-01-31
-updated: 2026-11-20
+updated: 2026-12-08
 tags: [LLM本地部署, Ollama, OpenVINO, NPU]
 categories: [基础理论学习, 人工智能]
 ---
@@ -19,7 +19,7 @@ categories: [基础理论学习, 人工智能]
 
 ## 关于 LLM 的本地部署
 
-本章的部署与后续六类测试都基于 `llama3.2:3b`（Ollama 默认量化）进行；延伸实验章节会另外引入两组模型，三者的完整对照见表 4。
+本章的部署与后续六类测试都基于 `llama3.2:3b`（Ollama 默认量化）进行；延伸实验章节会另外引入三组模型，三者的完整对照见表 4。
 
 正如我之前在《[[关于 AI 的学习路线图]]》一文中所提到的，从学习的角度来说，如果我们要想切实了解 LLM 在计算机软件系统中所处的位置，以及它在生产环境中所扮演的角色，最直接的方式就是尝试将其部署到我们自己所在的计算机环境中，并通过测试来观察它与用户的交互方式。但是，如果想要实现在本地部署 LLM 这种大型应用，我们首先要解决一个很现实的问题：*如何用有限的硬件资源、以可控的方式将其运行起来*？
 
@@ -74,6 +74,8 @@ Ollama 的安装过程本身非常简单，读者可以自行前往它的[官方
 > **数据口径与来源说明**：表中 “代表模型” 一列的型号与版本号，以各模型官方发布渠道（Ollama 官方模型库、各厂商的 Hugging Face 官方仓库与发布博客）为准； “适用场景” 与 “主要特点与优势” 属于编者对公开资料的综合判断，不构成厂商承诺。
 >
 > “硬件要求参考” 一列是**经验性估算**，按常见量化等级（如 Q4_K_M / int4）下 “模型能完整装进内存并留出足够上下文空间” 的口径给出，用于快速排除明显装不下的组合，**不是厂商公布的最低配置**。实际可用的显存与内存上限还会随上下文长度、并发数、KV cache 精度而变化；若要给出确切结论，应按本文第三章的选型方法自行实测。
+>
+> **实测校准（2026-12）**：上表把 `Qwen3-Coder-30B-A3B` 的硬件要求写作 “建议 16GB+”，在 32GB 共享内存、无独立显卡的机器上实测，该模型（Ollama 侧 Q4_K_M 约 18.6 GB）确实可以稳定运行，iGPU 后端实测 27.79 tok/s；但前提是把上下文长度压到 16K 量级，否则 256K 上下文的 KV cache 会把整机内存吃干。详见本章 “延伸实验二”。
 
 根据上面的表格，我们可以先参照以下提示来确定选择：
 
@@ -1012,6 +1014,7 @@ uv run pytest -v
 |三个后端的横向对比|OpenVINO GenAI|`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov`|int4 IR（1.5B）|CPU / iGPU / NPU|见下文表 5|
 |Ollama 侧：CPU 与 iGPU 的差距|Ollama|`qwen3:8b`|Q4_K_M（约 5.2 GB）|CPU / iGPU（Vulkan）|见下文表 6|
 |环境变量调优对照|Ollama|`qwen3:8b`|Q4_K_M（约 5.2 GB）|CPU → iGPU|9.10 → 9.24 → 15.36 tok/s|
+|32GB 核显机器上的 30B 级代码模型|Ollama|`qwen3-coder:30b`|Q4_K_M（18 GB，MoE 30.5B-A3B）|CPU / iGPU（Vulkan）|见下文表 8|
 
 **表 4**：全文涉及的模型、推理框架与目标设备对照
 
@@ -1192,9 +1195,94 @@ powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 4. **跑得慢经常不是模型的问题。**
    冷编译、代理、端口冲突、UTF-8 BOM、tokenizer 计数 —— 这些与模型能力无关的因素，往往比模型本身更能决定你看到的那个数字。这也正是我们之前坚持把 “部署链路” 与 “模型行为” 分开测试的原因：**只有先把干扰项清干净，模型的行为边界才是可信的。**
 
+## 延伸实验二：在 32GB 核显机器上跑 30B 级代码模型
+
+上一节的选型实验回答了 “跑在哪块算力上”，但还有一个更贴近日常使用的问题没有回答：**这台只有核显的机器，到底能跑多大的模型？**
+
+背景是这台计算机的形态：Intel Core Ultra 7 258V（Lunar Lake）配 Intel Arc 140V iGPU 与 32GB LPDDR5X 内存，**没有独立显卡**。更关键的是，32GB 内存是 CPU 与 iGPU 共享的同一块物理内存 —— 模型权重、KV cache、Windows 本身、以及正在开的 IDE 全都要从这里头分。这决定了答案的边界：不是 “显卡能吃下多少”，而是 “整机还能剩下多少给系统用”。
+
+于是我在 2026-12 又补做了一组实验，目标是回答两个问题：其一，30B 级的代码模型在这台机器上能不能跑；其二，如果能跑，它能快到什么程度。
+
+### 模型选择：为什么是 qwen3-coder:30b
+
+在没有独显的机器上选模型，**MoE 架构的优先级应当高于参数量**。原因是 MoE（混合专家）模型在推理时每个 token 只激活少数几个专家，权重的读取量因此远小于同参数量的 dense 模型 —— 这台机器的瓶颈恰恰是内存带宽，不是算力。`qwen3-coder:30b` 是 Qwen3-Coder-30B-A3B：总参数 30.5B，实际激活 3.3B、128 个专家中每 token 激活 8 个（见 [Microsoft Foundry 模型目录](https://ai.azure.com/catalog/models/qwen--qwen3-coder-30b-a3b-instruct)），Ollama 仓库中该 tag 的架构标注为 `qwen3moe`、Q4_K_M 量化后约 19 GB（见 [Ollama 官方模型库](https://ollama.com/library/qwen3-coder:30b)）。
+
+对照组的选择也很自然：同一台机器上此前已经测过 `qwen3:8b`（dense，8B，5.2 GB），两者一对照，就能看出 “参数量更大” 与 “架构更合适” 各自贡献了多少。
+
+### 实测结果：CPU 与 iGPU 上的吞吐
+
+沿用上一节那套 `ollama_bench.py`（同样是 CPU 与 iGPU 两套隔离实例、每套 3 轮采样），结果如表 8 所示：
+
+|模式|均值 tok/s|极差|最好 / 最差|prefill tok/s|是否进显存|模型加载耗时|
+|---|---|---|---|---|---|---|
+|CPU 后端|17.90|1.26|18.35 / 17.09|332 ~ 356|否（`size_vram` = 0）|60.4 s|
+|iGPU（Vulkan）|**27.79**|0.80|28.11 / 27.31|474 ~ 516|是（16.03 GiB）|175.5 s|
+
+**表 8**：`qwen3-coder:30b` 在 CPU 与 iGPU 上的推理吞吐对比（每模式 3 轮采样）
+
+结论有三点：
+
+1. **能跑，而且不慢**：iGPU 上 27.79 tok/s，比此前 `qwen3:8b` 的 18.30 tok/s 还快 —— 这正是 MoE 的价值，参数翻了近 4 倍，速度反而更高。
+2. **集显优势在放大**：iGPU / CPU = 1.55 倍，而 `qwen3:8b` 时是 1.85 倍。模型越大，权重读取越吃内存带宽，CPU 后端越吃亏，这符合预期。
+3. **加载耗时是 iGPU 的代价**：iGPU 首次加载要 175.5 s（要把 16 GiB 权重搬进显存并编译计算图，日志中的 `llama-server started in 175.45 seconds`），CPU 只要 60.4 s。由于 `OLLAMA_KEEP_ALIVE=30m`，模型会在内存里驻留半小时，所以日常使用中这笔开销只付一次。
+
+在日常运行的 11434 端口上复测（模型已在内存中），实际生成速率 26.27 tok/s，与上表吻合。
+
+### 内存账：这才是真正的约束
+
+30B 模型能跑起来，不代表跑起来之后系统还很好用。实测过程中最惊险的一幕发生在第一次调用时：
+
+|状态|系统可用内存|现象|
+|---|---|---|
+|模型卸载|24.22 GB|一切正常|
+|模型常驻|**0.42 GB**|页面交换严重，生成速率跌到 1.74 tok/s|
+
+**表 9**：模型常驻与否对整机可用内存的影响（整机物理内存 31.49 GB）
+
+根因是上下文长度。这台机器上运行的 Ollama 是**桌面版（带 UI 的 `ollama app`）**，它的上下文长度存在 SQLite 的设置表里，实测初始值为 **262144**（256K）：
+
+```sql
+-- %LOCALAPPDATA%\Ollama\db.sqlite
+select context_length, models from settings;
+-- 262144 | E:\ollama
+```
+
+256K 上下文的 KV cache 配上 30B 模型，会把 32GB 内存彻底吃干 —— 系统被迫换页，于是出现了 “模型明明在显卡上，速度却只有 1.74 tok/s” 的怪象。**这个数字比纯 CPU 还慢 10 倍**，如果当时不去查内存占用，很容易误判成 “30B 模型跑不动”。
+
+改法有两处，缺一不可：
+
+```powershell
+# 1) 环境变量（对命令行直接起的 ollama serve 生效）
+[Environment]::SetEnvironmentVariable("OLLAMA_CONTEXT_LENGTH","16384","User")
+
+# 2) 桌面版 UI 的设置项（存在 db.sqlite 里，环境变量管不到它）
+```
+
+```sql
+update settings set context_length = 16384;
+```
+
+改完后需要**重启 Ollama 应用**（设置在启动时读取），模型常驻时系统可用内存回到可接受水平，热请求速率恢复到 26.27 tok/s。
+
+### 工具调用与接口兼容性
+
+作为要接进日常编程流程的模型，除了 “会写代码” 还得 “会调工具”。用 Ollama 的 `/api/chat` 传入两个函数定义（`read_file`、`grep`），模型正确产出了工具调用：
+
+```json
+{"tool_calls":[{"id":"call_4u0kjb6v","function":{"name":"grep","arguments":{"pat":"def main"}}}]}
+```
+
+此外 `POST /v1/chat/completions` 的 OpenAI 兼容端点也正常工作（带 `Authorization: Bearer ollama` 头），这一点对编辑器插件（如 Continue、Cline）很关键 —— 它们默认走 OpenAI 协议。
+
+### 这一节的判断
+
+1. **无独显机器的模型上限，比想象中宽。** 前提是选 MoE：18 GB 的 `qwen3-coder:30b` 在这台机器上跑出 27.79 tok/s，工具调用与 OpenAI 兼容接口都齐备，已经足够承担 “本地代码补全 + 简单重构 + 工具辅助” 这类日常任务。
+2. **但内存账必须先算清楚。** 32GB 共享内存下，18 GB 权重 + 256K 上下文 = 系统被吃干。**上下文长度是这里最关键的一个旋钮**，它比模型选择本身更能决定你会不会遇到 “慢得像不能用” 的体验。
+3. **桌面版 Ollama 的设置藏在数据库里。** 改 `OLLAMA_CONTEXT_LENGTH` 环境变量对它无效，必须同时改 `db.sqlite` 的 `settings.context_length`，并且重启应用 —— 这是本次实验中最隐蔽的一个坑。
+
 ## 工程化落地：安全、多租户与稳定性
 
-本章讨论的都是服务化层面的工程问题，不再涉及新的性能实测，示例配置沿用 `llama3.2:3b`。
+本节讨论的都是服务化层面的工程问题，不再涉及新的性能实测，示例配置沿用 `llama3.2:3b`。
 
 前面所有实验都默认 “服务就在 localhost、只有我一个人在用”。一旦把这套 LLM 服务真正放进团队或产品环境，就会立刻冒出三个新问题：**谁来鉴权、并发打过来怎么办、模型答不出来时系统怎么办**。这一节把这三件事拆开讲。
 
@@ -1204,7 +1292,7 @@ Ollama 的定位是 “本地工具”：官方 FAQ 写明它默认绑定 `127.0
 
 换句话说，如果直接把绑定地址改成 `0.0.0.0`，就等于把一个没有鉴权的模型服务裸露在局域网上，这一点必须先说清楚（详见 [Ollama 官方 FAQ](https://docs.ollama.com/faq)）。
 
-工程上的常规做法是：让 Ollama 继续只监听回环地址，在它前面放一层反向代理（Nginx / Caddy / API Gateway），由代理负责 TLS 终止与鉴权。三层的职责划分与建议做法见下表 8。
+工程上的常规做法是：让 Ollama 继续只监听回环地址，在它前面放一层反向代理（Nginx / Caddy / API Gateway），由代理负责 TLS 终止与鉴权。三层的职责划分与建议做法见下表 10。
 
 |层次|职责|建议做法|
 |---|---|---|
@@ -1212,7 +1300,7 @@ Ollama 的定位是 “本地工具”：官方 FAQ 写明它默认绑定 `127.0
 |反向代理|TLS、API Key 校验、限流、访问日志|校验失败直接返回 401 / 403，不转发到后端|
 |业务服务|持有密钥、拼装 prompt、做降级|密钥只放在服务端环境变量或密钥管理服务里，绝不下发到前端|
 
-**表 8**：LLM 服务的分层安全架构
+**表 10**：LLM 服务的分层安全架构
 
 多租户之间还要注意 **prompt 与模型资源的隔离**：共享同一个 Ollama 实例时，不同租户的请求会进入同一个并发队列，互相挤占显存与 K/V cache。若租户之间需要硬隔离，就为每个租户（或每个环境）起独立实例，并用 `--models-dir` 指定各自的模型仓库目录。
 
@@ -1251,7 +1339,7 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
 
 ### 上线前检查清单
 
-把上面的要点收敛成一张可以直接对照打勾的清单（表 9）：
+把上面的要点收敛成一张可以直接对照打勾的清单（表 11）：
 
 |检查项|判据|
 |---|---|
@@ -1263,7 +1351,7 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
 |隔离|多租户独立实例或独立 `--models-dir`|
 |可观测|记录 `eval_count` / `eval_duration`，以 P95 而非均值评估延迟|
 
-**表 9**：LLM 服务上线前的安全与稳定性检查清单
+**表 11**：LLM 服务上线前的安全与稳定性检查清单
 
 ## 参考资料
 
@@ -1272,6 +1360,7 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
   - [Ollama API 文档](https://github.com/ollama/ollama/blob/main/docs/api.md)
   - [Ollama 硬件支持文档](https://docs.ollama.com/gpu)
   - [Ollama 官方 FAQ](https://docs.ollama.com/faq)
+  - [Ollama OpenAI 兼容接口文档](https://github.com/ollama/ollama/blob/main/docs/openai.md)
   - [OpenVINO NPU Device 官方文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)
   - [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)
   - [OpenVINO GenAI 在 NPU 上的推理](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html)
@@ -1295,6 +1384,9 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
   - [Ollama GitHub 仓库](https://github.com/ollama/ollama)
   - [Hugging Face：OpenVINO/Qwen2.5-1.5B-instruct-int4-ov（延伸实验所用的 IR 模型）](https://huggingface.co/OpenVINO/Qwen2.5-1.5B-instruct-int4-ov)
   - [Hugging Face：Qwen/Qwen3-8B（Ollama 侧的对比模型）](https://huggingface.co/Qwen/Qwen3-8B)
+  - [Ollama 官方模型库：qwen3-coder:30b（架构、参数量与量化规格）](https://ollama.com/library/qwen3-coder:30b)
+  - [Hugging Face：Qwen/Qwen3-Coder-30B-A3B-Instruct（MoE 结构与激活参数）](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct)
+  - [Microsoft Foundry 模型目录：Qwen3-Coder-30B-A3B-Instruct（30.5B 总参 / 3.3B 激活 / 128 专家）](https://ai.azure.com/catalog/models/qwen--qwen3-coder-30b-a3b-instruct)
 
 - 论文资料：
   - [Qwen2.5 Technical Report（arXiv:2412.15115）](https://arxiv.org/abs/2412.15115)

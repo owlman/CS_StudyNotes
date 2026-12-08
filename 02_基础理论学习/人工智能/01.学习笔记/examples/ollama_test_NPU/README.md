@@ -247,6 +247,19 @@ shape 越小编译越快，但单 token 吞吐基本封顶在 20–25 tok/s。
 
 输出越长，iGPU 优势越明显（大模型 decode 是显存带宽瓶颈，不是算力）。
 
+### 实测基线（`qwen3-coder:30b` Q4_K_M 18.6 GB，MoE 30.5B-A3B）
+
+128 token × 3 轮（2026-12-08）：
+
+|模式|平均 tok/s|最好|最差|prefill tok/s|进显存|加载耗时|
+|---|---|---|---|---|---|---|
+|CPU|17.90|18.35|17.09|332 ~ 356|否（`size_vram=0`）|60.4 s|
+|iGPU (Vulkan)|**27.79**|28.11|27.31|474 ~ 516|是（16.03 GiB）|175.5 s|
+
+MoE 模型在本机（32GB 共享内存 + 无独显）上的表现很突出：**参数是 `qwen3:8b` 的近 4 倍，吞吐反而更高**（27.79 vs 18.30 tok/s），因为每 token 只激活约 3B 参数。
+
+> ⚠️ 跑这个模型必须先把上下文长度降下来，见下节「上下文长度与内存」。
+
 ---
 
 ## 六、`run_all.ps1` —— 一键全跑
@@ -342,10 +355,42 @@ python ollama_bench.py --model qwen2.5:14b --runs 3
 |tok/s 低得离谱（<2）|tokenizer 计数写错|`encode(...).input_ids` 是 Tensor，必须用 `.get_size()`，不是 `len()`|
 |PowerShell 脚本报 `The string is missing the terminator` 之类怪错|`.ps1` 存成了 UTF-8 **无 BOM**，中文被按 ANSI 解码|存成 **UTF-8 with BOM**|
 |长任务日志只留一个 `^C`|父进程被终止，CTRL_C_EVENT 打到了子进程|用 `Start-Process cmd.exe -WindowStyle Hidden`（独立 console）|
+|30B 模型加载完只剩 0.4GB 内存，生成慢到 1.7 tok/s|桌面版 Ollama 的默认上下文是 256K，KV cache 把 32GB 内存吃干|见下节「上下文长度与内存」，改 `db.sqlite` 的 `settings.context_length` 并重启应用|
 
 ---
 
-## 十、目录结构
+## 十、上下文长度与内存（大模型的真正约束）
+
+在 32GB 共享内存、无独显的机器上，**上下文长度比模型选择更能决定你会不会遇到 “慢得像不能用” 的体验**。
+
+实测（2026-12-08，`qwen3-coder:30b`）：
+
+|状态|系统可用内存|生成速率|
+|---|---|---|
+|模型卸载|24.22 GB|—|
+|模型常驻（256K 上下文）|**0.42 GB**|1.74 tok/s|
+|模型常驻（16K 上下文）|可接受|26.27 tok/s|
+
+两个必须改的地方（**缺一不可**）：
+
+```powershell
+# 1) 环境变量：只对命令行直接起的 ollama serve 生效
+[Environment]::SetEnvironmentVariable("OLLAMA_CONTEXT_LENGTH","16384","User")
+```
+
+```sql
+-- 2) 桌面版（带 UI 的 ollama app）的设置项存在 SQLite 里，环境变量管不到
+--    %LOCALAPPDATA%\Ollama\db.sqlite
+update settings set context_length = 16384;
+```
+
+改完**必须重启 Ollama 应用** —— 这个值是启动时读进内存的。
+
+> 排查这类 “慢” 的思路：先看系统可用内存（`Get-CimInstance Win32_OperatingSystem` 的 `FreePhysicalMemory`）。模型明明在显卡上却很慢，十有八九是内存被换页拖住了。
+
+---
+
+## 十一、目录结构
 
 ```
 ollama_test_NPU/

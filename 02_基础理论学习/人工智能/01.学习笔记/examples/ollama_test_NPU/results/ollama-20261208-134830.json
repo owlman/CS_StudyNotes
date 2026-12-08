@@ -1,0 +1,104 @@
+{
+  "timestamp": "2026-12-08T13:44:12",
+  "engine": "ollama",
+  "model": "qwen3-coder:30b",
+  "max_tokens": 128,
+  "prompt": "用一句话解释什么是 NPU（神经网络处理单元）。",
+  "env": {
+    "hostname": "asus-pc",
+    "os": "Windows 11",
+    "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+    "models_dir": "E:\\ollama"
+  },
+  "results": [
+    {
+      "mode": "cpu",
+      "label": "CPU（纯 CPU 后端）",
+      "on_gpu": false,
+      "size_gib": 18.28,
+      "size_vram_gib": 0.0,
+      "runs": [
+        {
+          "run": 1,
+          "wall_seconds": 1.814,
+          "load_seconds": 0.055,
+          "ttft_seconds": 0.115,
+          "prompt_tokens": 20,
+          "prefill_tok_per_s": 332.59,
+          "output_tokens": 31,
+          "gen_tok_per_s": 18.35
+        },
+        {
+          "run": 2,
+          "wall_seconds": 1.768,
+          "load_seconds": 0.009,
+          "ttft_seconds": 0.065,
+          "prompt_tokens": 20,
+          "prefill_tok_per_s": 356.27,
+          "output_tokens": 31,
+          "gen_tok_per_s": 18.27
+        },
+        {
+          "run": 3,
+          "wall_seconds": 1.886,
+          "load_seconds": 0.008,
+          "ttft_seconds": 0.065,
+          "prompt_tokens": 20,
+          "prefill_tok_per_s": 353.1,
+          "output_tokens": 31,
+          "gen_tok_per_s": 17.09
+        }
+      ],
+      "avg_gen_tok_per_s": 17.9,
+      "best_gen_tok_per_s": 18.35,
+      "worst_gen_tok_per_s": 17.09,
+      "stddev_gen_tok_per_s": 0.58,
+      "sample_output": "NPU（神经网络处理单元）是一种专门用于加速人工智能神经网络运算的芯片处理器，能够高效执行深度学习和机器学习任务。"
+    },
+    {
+      "mode": "igpu",
+      "label": "iGPU（Vulkan 后端）",
+      "on_gpu": true,
+      "size_gib": 16.28,
+      "size_vram_gib": 16.03,
+      "runs": [
+        {
+          "run": 1,
+          "wall_seconds": 1.221,
+          "load_seconds": 0.067,
+          "ttft_seconds": 0.108,
+          "prompt_tokens": 20,
+          "prefill_tok_per_s": 492.9,
+          "output_tokens": 31,
+          "gen_tok_per_s": 28.11
+        },
+        {
+          "run": 2,
+          "wall_seconds": 1.193,
+          "load_seconds": 0.013,
+          "ttft_seconds": 0.052,
+          "prompt_tokens": 20,
+          "prefill_tok_per_s": 516.17,
+          "output_tokens": 31,
+          "gen_tok_per_s": 27.31
+        },
+        {
+          "run": 3,
+          "wall_seconds": 1.171,
+          "load_seconds": 0.012,
+          "ttft_seconds": 0.054,
+          "prompt_tokens": 20,
+          "prefill_tok_per_s": 474.61,
+          "output_tokens": 31,
+          "gen_tok_per_s": 27.94
+        }
+      ],
+      "avg_gen_tok_per_s": 27.79,
+      "best_gen_tok_per_s": 28.11,
+      "worst_gen_tok_per_s": 27.31,
+      "stddev_gen_tok_per_s": 0.34,
+      "sample_output": "NPU（神经网络处理单元）是一种专门用于加速人工智能神经网络运算的芯片处理器，能够高效执行深度学习和机器学习任务。"
+    }
+  ],
+  "failures": []
+}

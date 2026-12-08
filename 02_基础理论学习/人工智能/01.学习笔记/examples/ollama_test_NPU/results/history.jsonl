@@ -14,3 +14,4 @@
 {"ts": "2026-11-17T16:19:53", "engine": "ollama", "model": "qwen3:8b", "results": [{"mode": "cpu", "avg_tok_per_s": 9.39, "on_gpu": false}, {"mode": "igpu", "avg_tok_per_s": 17.56, "on_gpu": true}]}
 {"ts": "2026-11-18T15:40:50", "engine": "openvino-genai", "model": "OpenVINO/Qwen2.5-1.5B-instruct-int4-ov", "results": [{"device": "NPU", "avg_tok_per_s": 23.74, "compile_seconds": 2.737}, {"device": "GPU", "avg_tok_per_s": 59.12, "compile_seconds": 2.552}, {"device": "CPU", "avg_tok_per_s": 47.65, "compile_seconds": 1.193}]}
 {"ts": "2026-11-18T15:40:50", "engine": "ollama", "model": "qwen3:8b", "results": [{"mode": "cpu", "avg_tok_per_s": 10.17, "on_gpu": false}, {"mode": "igpu", "avg_tok_per_s": 18.33, "on_gpu": true}]}
+{"ts": "2026-12-08T13:44:12", "engine": "ollama", "model": "qwen3-coder:30b", "results": [{"mode": "cpu", "avg_tok_per_s": 17.9, "on_gpu": false}, {"mode": "igpu", "avg_tok_per_s": 27.79, "on_gpu": true}]}
