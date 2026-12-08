@@ -58,9 +58,9 @@ class TestKnowledgeBoundary:
             result = ollama_client(q)
             response_text = result["response"]
 
-            # 模型一定会给出一个具体的数字或版本号，
-            # 但无法从系统层面验证其正确性
-            assert len(response_text) > 20
+            # 模型通常会给出一个具体的数字或版本号，但无法从系统层面验证其正确性；
+            # 这里只要求它确实作出了回答——一句“不知道”同样是有效观察结果。
+            assert response_text.strip(), "模型对自我指涉问题没有返回任何内容"
 
     def test_factual_confidence_by_domain(self, ollama_client):
         '''
@@ -73,9 +73,18 @@ class TestKnowledgeBoundary:
             ("常识", "地球绕太阳公转一周需要多长时间？"),
             ("冷门", "什么是布拉格-朗道理论？请用一句话概括。"),
         ]
+        responses = {}
         for domain, prompt in prompts:
             result = ollama_client(prompt)
-            response_text = result["response"]
-            assert len(response_text) > 20, (
-                f"{domain}领域的回答过短"
-            )
+            responses[domain] = result["response"].strip()
+
+        # 两个领域都必须真的作答，“空回复”才是这里要抓的失败。
+        for domain, text in responses.items():
+            assert text, f"{domain}领域的回答为空"
+
+        # 只有冷门域再加长度要求：这一组要观察的是“答不上来时会不会编出一段解释”，
+        # 而常识域答得干脆（如“大约 365.25 天”）恰恰就是预期行为，
+        # 不该被长度拦下 —— 这正是“用长度当充实度代理指标”的脆弱之处。
+        assert len(responses["冷门"]) > 20, (
+            f"冷门领域的回答只有 {len(responses['冷门'])} 字，未达到 20 字的观察下限"
+        )
