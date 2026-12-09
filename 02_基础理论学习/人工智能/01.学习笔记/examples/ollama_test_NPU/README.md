@@ -6,7 +6,7 @@ Intel Lunar Lake（Core Ultra 7 258V）本地大模型推理基准 —— **NPU 
 目的是**一条命令跑出一张可比的速度表**，而不是每次现写探针脚本。
 
 > 项目位置：`CS_StudyNotes/02_基础理论学习/人工智能/01.学习笔记/examples/ollama_test_NPU/`
-> 配套笔记：《[[LLM 的部署与测试]]》的 “延伸实验：在 NPU / iGPU / CPU 之间做一次推理后端选型” 一节。
+> 配套笔记：《[[LLM 的部署与测试]]》的 “实验二：NPU / iGPU / CPU 三方推理后端选型实测” 一节。
 
 ---
 
@@ -397,7 +397,9 @@ ollama_test_NPU/
 ├── ov_bench.py           # OpenVINO：NPU / GPU / CPU
 ├── ollama_bench.py       # Ollama：CPU / iGPU(Vulkan)
 ├── run_all.ps1           # 一键全跑（UTF-8 with BOM）
+├── test_results_integrity.py # 离线自检：results/ 与 README 基线是否一致（pytest）
 ├── requirements.txt
+├── requirements-dev.txt # 自检依赖（pytest）
 ├── README.md
 ├── models/               # HF 模型缓存
 │   ├── Qwen2.5-1.5B-instruct-int4-ov/   # 三设备通用（推荐主力）
@@ -406,3 +408,27 @@ ollama_test_NPU/
 ├── logs/                 # ollama serve 日志（含 Vulkan 识别证据；*.log 不入库）
 └── .venv/                # Python 3.14 虚拟环境（不入库）
 ```
+
+---
+
+## 十二、工程自检（pytest）
+
+基准脚本把每次运行的原始数据落到 `results/`，而 README 里的基线表格是手抄的 ——
+两边迟早会漂。这个自检把「文档 ↔ 原始数据」锁在一起，**不需要 GPU / NPU / Ollama 服务**，纯离线跑：
+
+```powershell
+cd examples/ollama_test_NPU
+uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
+.venv\Scripts\python.exe -m pytest -q test_results_integrity.py
+```
+
+它做四件事：
+
+|检查|内容|
+|---|---|
+|结构自洽|`results/*.json` 字段齐全，`tok_per_s` 与 `tokens / seconds` 吻合，均值等于逐轮平均|
+|历史记录|`results/history.jsonl` 每行都是合法 JSON，字段齐全|
+|基线复算|用原始记录复算 README 的 OpenVINO 三设备、Ollama 两模式、Qwen3-1.7B 三组基线，逐项比对|
+|CLI 可用|两个 bench 脚本的 `--help` 返回 0，关键参数还在|
+
+当前状态：**28 passed**（2026-12-09 实测）。

@@ -1,0 +1,3 @@
+# 自检（pytest）依赖；基准脚本本身的依赖见 requirements.txt
+-r requirements.txt
+pytest>=8
