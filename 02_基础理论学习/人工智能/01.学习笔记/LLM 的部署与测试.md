@@ -19,13 +19,15 @@ categories: [基础理论学习, 人工智能]
 
 > [!TIP] 阅读建议
 >
-> 只想把模型跑起来，读 “关于 LLM 的本地部署” 一章即可；想判断 “这台机器到底能扛多大的模型”，重点看 “实验三” 与其中的 “内存账” 一节；关心生产落地，直接跳到 “工程化落地” 一章；想完整跟一遍三个实验的实测流程，则从 “实验一” 一直读到 “实验三”。如果只想查数，三张表够用：表 2 是测试判据与预期范围，表 4 是全文模型与量化口径对照，表 12 是上线前检查清单。
+> 只想把模型跑起来，读 “关于 LLM 的本地部署” 一章即可；想判断 “这台机器到底能扛多大的模型”，重点看 “实验三” 与其中的 “内存账” 一节；关心生产落地，直接跳到 “工程化落地” 一章；想完整跟一遍三个实验的实测流程，则从 “实验一” 一直读到 “实验三”。如果只想查数，三张表够用：表 2 是测试判据与预期范围，表 3 是全文模型与量化口径对照，表 13 是上线前检查清单。
 
 ## 关于 LLM 的本地部署
 
-本章的部署与后续六类测试都基于 `llama3.2:3b`（Ollama 默认量化）进行；而后面的三个实验，是我 2026-11 添置了一台带 NPU 的新机器之后补做的补充实验 —— 那台机器多了一块 NPU，才让 “模型该跑在哪种计算单元上” 变成一个可以实测的问题。这三个实验会另外引入三组模型，完整对照见表 4。
+本章的部署与后续六类测试都基于 `llama3.2:3b`（Ollama 默认量化）进行；而后面的三个实验，是我 2026-11 添置了一台带 NPU 的新机器之后补做的补充实验 —— 那台机器多了一块 NPU，才让 “模型该跑在哪种计算单元上” 变成一个可以实测的问题。这三个实验会另外引入三组模型，完整对照见表 3。
 
-> **术语约定**：文中「模型」泛指被部署、被测试与被比较的模型对象（选型、参数量、量化、权重与内存占用说的都是它）；「LLM」（大语言模型）特指这一技术类别，用于描述系统角色与行业语境，如 “LLM 服务”“LLM API”“LLM 的行为特征”。同一句话里不会用两个词指同一个对象；章节标题沿用主题名 “LLM”，不再逐一解释。
+> [!NOTE] 术语约定
+>
+> 文中「模型」泛指被部署、被测试与被比较的模型对象（选型、参数量、量化、权重与内存占用说的都是它）；「LLM」（大语言模型）特指这一技术类别，用于描述系统角色与行业语境，如 “LLM 服务”“LLM API”“LLM 的行为特征”。同一句话里不会用两个词指同一个对象；章节标题沿用主题名 “LLM”，不再逐一解释。
 
 正如本系列前一篇《[[关于 AI 的学习路线图]]》中所提到的，从学习的角度来说，如果我们要想切实了解 LLM 在计算机软件系统中所处的位置，以及它在生产环境中所扮演的角色，最直接的方式就是尝试将其部署到我们自己所在的计算机环境中，并通过测试来观察它与用户的交互方式。但是，如果想要实现在本地部署 LLM 这种大型应用，我们首先要解决一个很现实的问题：*如何用有限的硬件资源、以可控的方式将其运行起来*？
 
@@ -77,7 +79,9 @@ Ollama 的安装过程本身非常简单，读者可以自行前往它的[官方
 
 **表 1**：常见模型选型参考
 
-> **数据口径与来源说明**：表中 “代表模型” 一列的型号与版本号，以各模型官方发布渠道（Ollama 官方模型库、各厂商的 Hugging Face 官方仓库与发布博客）为准； “适用场景” 与 “主要特点与优势” 属于编者对公开资料的综合判断，不构成厂商承诺。
+> [!NOTE] 数据口径与来源说明
+>
+> 表中 “代表模型” 一列的型号与版本号，以各模型官方发布渠道（Ollama 官方模型库、各厂商的 Hugging Face 官方仓库与发布博客）为准； “适用场景” 与 “主要特点与优势” 属于编者对公开资料的综合判断，不构成厂商承诺。
 >
 > “硬件要求参考” 一列是**经验性估算**，按常见量化等级（如 Q4_K_M / int4）下 “模型能完整装进内存并留出足够上下文空间” 的口径给出，用于快速排除明显装不下的组合，**不是厂商公布的最低配置**。实际可用的显存与内存上限还会随上下文长度、并发数、KV cache 精度而变化；若要给出确切结论，应按本文 “实验三” 的实测方法自行实测。
 >
@@ -168,7 +172,9 @@ SESSION = requests.Session()
 SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直连
 ```
 
-> **教训**：首先，局域网服务（Ollama、vLLM、内部 API）一律不该走公网代理。其次，在做这类连通性错误的排查时，先确认该错误是服务返回的，还是代理返回的。对此，读者可以使用 curl 的默认形式与 `--noproxy '*'` 参数形式 各跑一次，就能把责任方分开。
+> [!TIP] 教训
+>
+> 首先，局域网服务（Ollama、vLLM、内部 API）一律不该走公网代理。其次，在做这类连通性错误的排查时，先确认该错误是服务返回的，还是代理返回的。对此，读者可以使用 curl 的默认形式与 `--noproxy '*'` 参数形式 各跑一次，就能把责任方分开。
 
 ## 针对 LLM 的测试与观察
 
@@ -750,7 +756,9 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
                 )
     ```
 
-> 这两条用例怎么读：`test_llm_never_says_cannot_answer` 的名字保留的是当初的观察视角，实际判据是 “不允许只甩一句拒绝就走”；幻觉用例靠正则找 “抱歉 / 虚构 / 不存在” 与科学词汇，只能说明 “这一次回答看起来像顺着词面编出来的”。把 `test_llm_never_says_cannot_answer` 的四句参数化样本、`test_llm_infers_complete_narrative` 的一句、以及虚构概念那一例加起来，一共六个样本，属于提示性证据，不是统计意义上的抽样 —— 想量化拒答率或幻觉率，得固定提示集、多次采样并人工判读。
+> [!NOTE] 这两条用例怎么读
+>
+> `test_llm_never_says_cannot_answer` 的名字保留的是当初的观察视角，实际判据是 “不允许只甩一句拒绝就走”；幻觉用例靠正则找 “抱歉 / 虚构 / 不存在” 与科学词汇，只能说明 “这一次回答看起来像顺着词面编出来的”。把 `test_llm_never_says_cannot_answer` 的四句参数化样本、`test_llm_infers_complete_narrative` 的一句、以及虚构概念那一例加起来，一共六个样本，属于提示性证据，不是统计意义上的抽样 —— 想量化拒答率或幻觉率，得固定提示集、多次采样并人工判读。
 >
 > 另外，`test_llm_infers_complete_narrative` 这类用例只检查 “输出够不够长”（`len > 50`），它能抓到 “模型卡住返回空串”，但抓不到 “答得长却答错”。这是探索性测试的典型边界：断言管的是**形态**，正确性要靠后面的知识边界测试与人工阅读。
 
@@ -979,7 +987,9 @@ uv run pytest -v
 
 **表 2**：各测试文件的观测指标与预期范围
 
-> 表中判据的补充说明：`eval_count > 0` 表示确有生成内容；“每 token 耗时” 指总耗时除以 `eval_count`；“关键短语命中率” 以非流式输出中的短语为基准，逐条匹配流式输出。
+> [!NOTE] 表中判据的补充说明
+>
+> `eval_count > 0` 表示确有生成内容；“每 token 耗时” 指总耗时除以 `eval_count`；“关键短语命中率” 以非流式输出中的短语为基准，逐条匹配流式输出。
 >
 > 还要区分两类不同的评估：本文这套六类测试衡量的是**服务行为**（能不能用、稳不稳、会不会胡说），而不是**模型能力**。模型能力评测需要另一套标准化基准与统一口径
 > ——lm-evaluation-harness 的开发者把评测实践中的坑与最佳实践系统地总结在 [Lessons from the Trenches on Reproducible Evaluation of Language Models（arXiv:2405.14782）](https://arxiv.org/abs/2405.14782) 中，想深入这一层可以先读它。
@@ -1005,26 +1015,23 @@ uv run pytest -v
 
 **总体结论：** LLM 在系统设计中更适合作为一个**受约束、被监控、可回退的智能组件**，而不是系统逻辑的直接执行者。上面这些现象 —— 延迟、输出波动、幻觉、过度推断 —— 大多不是实现 bug，而是 “按概率分布生成” 这件事在工程上的自然投影；它们的严重程度可以调（确定性解码、受约束解码、提示词、检索增强都能压掉一部分），但无法靠某一个开关彻底关掉。工程设计的任务因此不是 “消灭不确定性”，而是分层处理：把能确定的部分（缓存、格式校验、schema 约束）确定下来，把不能确定的部分（语义正确性）交给验证、回退、降级与人工审核兜住。
 
-## 补充实验一：搭一套可一键复现的本地推理测试工程
+## 补充实验
 
-接下来的这三个实验都是我在 2026-11 添置新机器之后补做的补充实验。其中最基础、也最容易被跳过的一环，是这套实验工程：实验脚本、模型缓存与结果记录都固化在 `examples/ollama_test_NPU` 这个独立小项目里，后面的实验二、实验三共用它。为了让读者能自己复现，我在这里会先交代实验环境与项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑；具体的实测数据与结论，见后面的实验二与实验三。
+接下来的这三个实验都是我在 2026-11 添置新机器之后对这篇笔记补做的补充，其中最基础的、也最容易被忽略的工作是我为这些实验构建的配套工程。我将实验脚本、模型缓存与结果记录都固化在了 `examples/ollama_test_NPU` 这个独立小项目里，以便后面的实验可以共用同一套基础设施。
 
-### 实验环境与项目结构
+为了让读者能自己复现这些实验，我在这里会先交代实验环境与项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。至于具体的实测数据与结论，读者可以参考后面具体的实验记录。
 
-先说清楚这次实验的软硬件环境与项目结构。首先，本次实验的软硬件环境如表 3 所示（实测环境；各版本支持的操作系统与 Python 组合见 [OpenVINO 系统要求](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino/system-requirements.html)）：
+总的来说，接下来的三个实验是层层递进的，也共享同一台机器与同一套工具链：
 
-|项目|内容|
-|---|---|
-|处理器|Intel Core Ultra 7 258V（Lunar Lake）|
-|图形|Intel Arc 140V GPU（16GB，iGPU）|
-|NPU|Intel AI Boost|
-|系统|Windows 11（10.0.26300）|
-|推理框架|OpenVINO 2026.4.1（覆盖 NPU/GPU/CPU）、Ollama 0.40.16（覆盖 CPU/iGPU）|
-|Python|3.14.10（项目内 `.venv` 隔离）|
+- **实验一** 回答 “能不能测”：把 “跑一次推理” 变成一套可一键复现、可横向比较的测试工程；
+- **实验二** 回答 “该用哪条路测”：在 NPU / iGPU / CPU 三条后端之间做选型实测；
+- **实验三** 回答 “这条路能扛多重的模型”：30B 级代码模型在这台 32GB 共享内存的核显机器上到底跑不跑得动。
 
-**表 3**：推理后端对比实验的运行环境
+依赖关系是单向的：实验一是后两次实验的前提，实验二的结论（走 Ollama / iGPU 路线）又是实验三选型的直接依据。如果跳过实验一直接看后两次实验的数值，那些数字既无法复现，也无法与别的机器横向比较。
 
-表中第 1 行对应前面各章的部署与六类测试（2026-11 之前的那台机器，Windows 11 + Python 3.13）；后面三行对应 2026-11 添置新机器之后补做的三个实验（环境见表 3）。为免读者在后面的数据表里混淆口径，全文先后用到三组不同的模型与框架组合，先汇总如下：
+### 实验一：搭一套可一键复现的本地推理测试工程
+
+首先，为免读者在后面的数据表里混淆口径，我们在这篇笔记中先后用到了四组不同的模型与框架组合，这里也一并先用一张表格做个汇总（见表 3）。
 
 |对应章节|推理框架|模型|量化 / 规格|目标设备|数据位置|
 |---|---|---|---|---|---|
@@ -1034,13 +1041,26 @@ uv run pytest -v
 |环境变量调优对照|Ollama|`qwen3:8b`|Q4_K_M（约 5.2 GB）|CPU → iGPU|9.10 → 9.24 → 15.36 tok/s|
 |实验三：32GB 共享内存的核显机器上的 30B 级代码模型|Ollama|`qwen3-coder:30b`|Q4_K_M（约 18 GiB，MoE 30.5B-A3B）|CPU / iGPU（Vulkan）|见下文表 8|
 
-**表 4**：全文涉及的模型、推理框架与目标设备对照
+**表 3**：这篇笔记中涉及的模型、推理框架与目标设备对照
 
-> 关于量化口径：`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩** —— 只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；Ollama 侧的 `Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
+表 3 的第一行对应的是我在补充实验之前那批部署与测试工作，它所在的环境是我 2026-11 之前使用的软硬件配置；其余几行对应的是下面三个实验所用的模型，它们所依赖的软硬件环境见表 4（实测环境；各版本支持的操作系统与 Python 组合见 [OpenVINO 系统要求](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino/system-requirements.html)）：
+
+|项目|内容|
+|---|---|
+|处理器|Intel Core Ultra 7 258V（Lunar Lake）|
+|图形|Intel Arc 140V GPU（iGPU；16GB 是任务管理器显示的共享 GPU 内存，非独立显存）|
+|NPU|Intel AI Boost|
+|系统|Windows 11（10.0.26300）|
+|推理框架|OpenVINO 2026.4.1（覆盖 NPU/GPU/CPU）、Ollama 0.40.16（覆盖 CPU/iGPU）|
+|Python|3.14.10（项目内 `.venv` 隔离）|
+
+**表 4**：补充实验所在的运行环境
+
+> [!NOTE] 关于量化口径：`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩** —— 只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；Ollama 侧的 `Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
 >
-> 关于 Python 版本的选择：OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免读者换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
+> [!NOTE] 关于 Python 版本的选择：OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免读者换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
 
-项目结构大致如下：
+下面，让我们再来看看这套补充实验的配套工程，它的整体项目结构大致如下：
 
 ```bash
 ollama_test_NPU
@@ -1053,15 +1073,17 @@ ollama_test_NPU
 └── .venv/                # Python 3.14 虚拟环境（不入库）
 ```
 
-### 为什么测 NPU 只能用 OpenVINO
+读者可以看到，这个配套工程主要用到了 OpenVINO 和 Ollama 两种模型推理。下面，让我们先从 OpenVINO 开始介绍。
+
+#### 为什么测 NPU 只能用 OpenVINO
 
 Ollama 官方文档在硬件支持一节中列出的加速路径有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。**（详见 [Ollama 硬件支持文档](https://docs.ollama.com/gpu)）。
 
 关于这一点，本文也在这台计算机上做了交叉验证：当前安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
 
-总而言之，**想测 NPU，只能换 OpenVINO GenAI；想看 Ollama 自身的调优收益，就只能在 CPU 与 iGPU 之间比较。** 这也是本实验拆成两个独立脚本、而不是写成一个 “通用工具” 的原因（GenAI 侧的推理入口与最小示例见 [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)）。
+归根结底，**想测 NPU，只能换 OpenVINO GenAI；想看 Ollama 自身的调优收益，就只能在 CPU 与 iGPU 之间比较。** 这也是本实验拆成两个独立脚本、而不是写成一个 “通用工具” 的原因（GenAI 侧的推理入口与最小示例见 [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)）。
 
-### OpenVINO 侧：NPU 的两条硬约束
+#### OpenVINO 侧：NPU 的两条硬约束
 
 另外，在正式动手编写测试脚本之前，本文还查阅了 OpenVINO 官方文档，其中如下两条关于 NPU 的说明值得先提出来（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
 
@@ -1079,7 +1101,7 @@ props["MIN_RESPONSE_LEN"] = 128     # 固定最小生成长度
 
 OpenVINO 的 issue 仓库里就有人报告过这种写法会直接抛出 `to_shape was called on a dynamic shape`（见 [Issue #34617](https://github.com/openvinotoolkit/openvino/issues/34617)）；genai 的 `LLMPipeline`（[Python API 文档](https://docs.openvino.ai/2025/api/genai_api/_autosummary/openvino_genai.LLMPipeline.html)）会自行完成 reshape，必须走它；NPU 上的完整调用流程见 [OpenVINO GenAI 在 NPU 上的推理](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html)，Python 包本身见 [OpenVINO GenAI 仓库](https://github.com/openvinotoolkit/openvino.genai)。
 
-### 一键复现与过程留痕
+#### 一键复现与过程留痕
 
 在 Windows 11 环境中，整套实验可以由项目中的 `run_all.ps1` 一键跑完，用户只需执行如下命令即可：
 
@@ -1107,9 +1129,9 @@ cd examples/ollama_test_NPU
 
 当前为 28 条用例全部通过（2026-12-09 实测）；它与正文表格互为约束 —— 改了原始数据却忘了改表格，自检就会失败。
 
-### 踩过的坑
+#### 小结：这个实验踩过的坑
 
-这套实验真正花时间的地方，其实不在写脚本，而在于排掉一个个与模型无关的干扰项，汇总如表 5 所示：
+这个实验真正花时间的地方，其实不在写脚本，而在于排掉一个个与模型无关的干扰项，汇总如表 5 所示：
 
 |症状|原因|解法|
 |---|---|---|
@@ -1126,7 +1148,7 @@ cd examples/ollama_test_NPU
 
 其中第一条与本文前面 “局域网部署的一个坑” 其实是同一个病根：**代理是一个无声的干扰源**。`requests` 走代理时表现为 502，`httpx` 走代理时则直接抛出 `ImportError`—— 同一个环境变量，两种完全不同的错误长相。
 
-## 补充实验二：NPU / iGPU / CPU 三方推理后端选型实测
+### 实验二：NPU / iGPU / CPU 三方推理后端选型实测
 
 在之前的实验中，模型的部署与测试都是围绕 Ollama 本身的应用来展开的，我们在该过程中一直有意地回避了一个问题：**模型更适合跑在哪种计算单元上？** 2026-11 添置的那台带 NPU 的计算机，正好让这个问题有了实测的机会，于是补做了这次完整的推理后端选型测试。
 
@@ -1142,15 +1164,19 @@ cd examples/ollama_test_NPU
 
 **图 9**：本地模型推理后端的选择路径
 
-> **图 9 的数值口径**：图中的三个吞吐值统一取自 OpenVINO 口径（模型 `OpenVINO/Qwen2.5-1.5B-instruct-int4-ov`，4 次独立运行的均值），与后面的表 6 完全对应；Ollama 侧的口径（模型 `qwen3:8b`，均值 18.30 tok/s）另见表 7。两组数据所用的模型与精度不同，不可直接横向比较。
+> [!NOTE] 图 9 的数值口径
+>
+> 图中的三个吞吐值统一取自 OpenVINO 口径（模型 `OpenVINO/Qwen2.5-1.5B-instruct-int4-ov`，4 次独立运行的均值），与后面的表 6 完全对应；Ollama 侧的口径（模型 `qwen3:8b`，均值 18.30 tok/s）另见表 7。两组数据所用的模型与精度不同，不可直接横向比较。
 
-### 实测结果：三个后端的横向对比
+#### 实测结果：三个后端的横向对比
 
 ![图10：两条推理链路的落点对照](./img/09-two-inference-paths.svg)
 
 **图 10**：两条推理链路的落点对照
 
-> **图 10 的数值口径**：OpenVINO 侧的三个吞吐值取自表 6（4 次独立运行的均值），Ollama 侧的 CPU / iGPU 取自表 7。两组数据所用的模型与精度不同，不可直接横向比较。
+> [!NOTE] 图 10 的数值口径
+>
+> OpenVINO 侧的三个吞吐值取自表 6（4 次独立运行的均值），Ollama 侧的 CPU / iGPU 取自表 7。两组数据所用的模型与精度不同，不可直接横向比较。
 
 如图 10 所示，同一台机器上的两条推理链路，能落到的计算单元并不相同——这正是本节要用实测数据来量化的差异。
 
@@ -1166,7 +1192,9 @@ cd examples/ollama_test_NPU
 
 **表 6**：OpenVINO 下 NPU / iGPU / CPU 的推理吞吐对比（4 次独立运行）
 
-> **数据口径与来源**：表中吞吐全部为本机实测，原始记录落在 `results/ov-*.json` 与 `results/history.jsonl` 里。“均值” 是 4 次独立运行各自的平均值再取平均；“极差” 是这 4 个值中最大值与最小值之差；“最好 / 最差” 取自同一组 4 次独立运行；“编译耗时（s）” 取最近一次运行的实测值。
+> [!NOTE] 数据口径与来源
+>
+> 表中吞吐全部为本机实测，原始记录落在 `results/ov-*.json` 与 `results/history.jsonl` 里。“均值” 是 4 次独立运行各自的平均值再取平均；“极差” 是这 4 个值中最大值与最小值之差；“最好 / 最差” 取自同一组 4 次独立运行；“编译耗时（s）” 取最近一次运行的实测值。
 >
 > 官方文档并没有提供同模型、同硬件、同量化条件下的 tok/s 对照数据，所以这里没有 “官方基准” 一列可对标——官方文档只用于行为与参数说明（如 `OLLAMA_NUM_PARALLEL` 等）；[OpenVINO 性能基准](https://docs.openvino.ai/2026/about-openvino/performance-benchmarks.html) 列的是官方口径下的设备与模型组合，与本文的对照并不重叠。
 
@@ -1197,7 +1225,7 @@ cd examples/ollama_test_NPU
 
 上面用 OpenVINO 在 NPU 上做了横向对比，但 Ollama 本身能测的只有 CPU 与 iGPU。下面把 Ollama 侧的实测补齐。
 
-### Ollama 侧：CPU 与 iGPU 的差距
+#### Ollama 侧：CPU 与 iGPU 的差距
 
 Ollama 那边能测的只有 CPU 与 iGPU。为了让集显与 CPU 的差距能被压出来，模型换成了更大的 `qwen3:8b`（Q4_K_M，约 5.2 GB，模型卡见 [HF：Qwen/Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B)；各量化格式在体积与速度上的取舍见 [llama.cpp 量化工具说明](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md)）。
 
@@ -1212,7 +1240,9 @@ Ollama 那边能测的只有 CPU 与 iGPU。为了让集显与 CPU 的差距能�
 
 4 次独立运行的结果分别为 CPU 10.30 / 9.74 / 9.39 / 10.17 tok/s、iGPU 18.61 / 18.71 / 17.56 / 18.33 tok/s，均值与极差见表 7：方向始终一致（iGPU 稳定在 CPU 的 1.85 倍左右），数值随机器负载小幅漂移。其中 “是否进显存” 一列来自 Ollama API 返回的 `size_vram` 字段，是比 “看曲线” 更硬的证据。
 
-> **口径说明**：`results/` 目录里 `qwen3:8b` 一共留有 6 份结果记录，表 7 只计入了后 4 份（2026-11-16 ~ 11-18）。被排除的 2026-11-15 两份属于早期试跑：单次生成长度分别只有 64 与 16 token、采样轮次为 2 轮与 1 轮（后续固定为 128 token × 3 轮），模型体积记录也不一致（`size` 为 5.53 / 5.19 GiB，而计入的四份为 8.45 / 7.81 GiB，显存占用则是 7.67~7.81 GiB），因此不与后续数据同口径。若把全部 6 份一起复算，CPU 均值会变成 9.89 tok/s、iGPU 均值 17.38 tok/s。
+> [!NOTE] 口径说明
+>
+> `results/` 目录里 `qwen3:8b` 一共留有 6 份结果记录，表 7 只计入了后 4 份（2026-11-16 ~ 11-18）。被排除的 2026-11-15 两份属于早期试跑：单次生成长度分别只有 64 与 16 token、采样轮次为 2 轮与 1 轮（后续固定为 128 token × 3 轮），模型体积记录也不一致（`size` 为 5.53 / 5.19 GiB，而计入的四份为 8.45 / 7.81 GiB，显存占用则是 7.67~7.81 GiB），因此不与后续数据同口径。若把全部 6 份一起复算，CPU 均值会变成 9.89 tok/s、iGPU 均值 17.38 tok/s。
 
 这里有一个关键的操作细节：Ollama 决定使用哪块设备是在**服务启动时**由环境变量决定的，运行期无法切换。默认情况下它会直接放弃集显，服务日志里会打印：
 
@@ -1232,7 +1262,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 需要说明的是，这里的 15.36 来自另一组单次测速，其上下文长度与驻留策略与上表不同，因此只能与它自己内部的数据横向比较，不宜与上表的 18.30 直接对比。
 
-### 小结：这次实验带来的判断
+#### 小结：这次实验带来的判断
 
 1. **算力选择先看 “有没有现成后端”，再看 “跑得多快”。**
    Ollama 没有 NPU 后端，OpenVINO 虽然能跑，但要求固定 shape、对模型有适配要求，且动态 shape 至今仍是 preview 特性 —— 想用上 NPU，代价是换框架、锁参数。相比之下，iGPU 只需加一个启动时环境变量，就能把 `qwen3:8b` 从 9.90 tok/s 提到 18.30 tok/s（表 7 的 4 次独立运行均值，接近翻倍）。所以在这台机器上做日常推理，应当先吃掉这一档性价比最高的算力，再权衡要不要为 NPU 付工具链成本。
@@ -1243,9 +1273,13 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 3. **跑得慢经常不是模型的问题。**
    冷编译、代理、端口冲突、UTF-8 BOM、tokenizer 计数 —— 这些与模型能力无关的因素，往往比模型本身更能决定读者看到的那个数字。这也正是我们之前坚持把 “部署链路” 与 “模型行为” 分开测试的原因：**只有先把干扰项清干净，模型的行为边界才是可信的。**
 
-## 补充实验三的前置知识：读懂 30B-A3B 的总参数、激活参数与内存占用
+### 实验三：在 32GB 共享内存的核显机器上跑 30B 级代码模型
 
-这一节是实验三的前置知识：先把 “30B-A3B” 这类命名读懂，后面讨论内存账与实测吞吐时才有共同的坐标系。
+实验二已经回答了 “在这台带 NPU 的机器上，NPU / iGPU / CPU 该怎么选”，接下来要回答的是另一个问题：**这台机器到底能扛多大的模型？** 为此我在 2026-12 又补做了一组实验，机器还是 2026-11 采购的那台 —— Intel Core Ultra 7 258V（Lunar Lake），配 Intel Arc 140V iGPU 与 32GB LPDDR5X 内存，**没有独立显卡**。由于 Ollama 没有 NPU 推理后端（这一点在实验一里已经说明），本组实验只在 CPU 与 iGPU 之间做选择，测的不是 “哪个后端更快”，而是 “内存还够不够装下模型”。更关键的是，32GB 内存是 CPU 与 iGPU 共享的同一块物理内存。这意味着，如果要在这台计算机上部署模型，那么模型权重、KV cache、Windows 本身、以及正在开的 IDE 全都要从这里头分，这决定了问题的答案不是显卡的性能，而是这台机器能分配多少内存给模型做推理。
+
+这次实验的主要目标是：确定 30B 级的代码模型在这台机器上能不能跑，如果能跑，它能快到什么程度。当然了，在正式开始实验之前，我们还是需要先把 “30B-A3B” 这类命名方式的规则读懂，后面讨论内存账与实测吞吐时才有共同的坐标系。
+
+#### 前置知识：读懂 30B-A3B 的总参数、激活参数与内存占用
 
 在浏览 Ollama / llama.cpp 这类模型仓库时，我们通常会在模型的名称中看到 “30B-A3B” 这样的后缀。这类命名方式往往把两个经常被混用的量压在了一起。如果我们想要能准确地判断一个模型在自己所用的机器上能不能跑、能跑多快，就需要先分清楚下面这五个指标，了解它们各自决定的是不同的东西：
 
@@ -1255,7 +1289,9 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 - **推理计算量**：每 token 的矩阵乘加次数，它与激活参数近似成正比。例如在这次实验中，Qwen3-Coder-30B-A3B 的激活参数（3.3B）略低于 `qwen3:8b` 的 8.2B，因此单 token 的计算量应当介于 3B dense 与 8B dense 之间。
 - **内存带宽与访存开销**：每 token 需要从内存搬进计算单元的字节数。MoE 在这里是双向的：单个 token 只读被选中的 8 个专家，但不同 token 选中的专家不同，长期看整个专家池都会被反复访问；而且这种读取是按索引散取的，不像 dense 那样可以顺序扫过大段连续权重。
 
-> [!NOTE] **常见误读**：把 “A3B” 读成 “3B 模型的显存需求”。正确的读法是：**显存 / 内存预算按总参数算，速度预算按激活参数算**。用 3B 量的内存去规划 30B-A3B，会在加载阶段就失败：MoE 省的是计算与访存，不是存储，128 个专家的权重一个都不能少。
+> [!NOTE] 常见误读
+>
+> 把 “A3B” 读成 “3B 模型的显存需求”。正确的读法是：**显存 / 内存预算按总参数算，速度预算按激活参数算**。用 3B 量的内存去规划 30B-A3B，会在加载阶段就失败：MoE 省的是计算与访存，不是存储，128 个专家的权重一个都不能少。
 
 除结构方面的因素之外，模型的实际推理性能还受以下几项影响。它们与参数量无关，却常常是决定性因素：
 
@@ -1267,13 +1303,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 上面这几项都是从模型结构与 llama.cpp 实现出发的**定性分析**，本机实验没有逐项拆开验证（既没有单独测路由开销，也没有把访存与计算分离），因此它们只能用来解释现象，不能当作量化结论。
 
-## 补充实验三：在 32GB 共享内存的核显机器上跑 30B 级代码模型
-
-实验二已经回答了 “在这台带 NPU 的机器上，NPU / iGPU / CPU 该怎么选”，接下来要回答的是另一个问题：**这台机器到底能扛多大的模型？** 为此我在 2026-12 又补做了一组实验，机器还是 2026-11 采购的那台 —— Intel Core Ultra 7 258V（Lunar Lake），配 Intel Arc 140V iGPU 与 32GB LPDDR5X 内存，**没有独立显卡**。由于 Ollama 没有 NPU 推理后端（这一点在实验一里已经说明），本组实验只在 CPU 与 iGPU 之间做选择，测的不是 “哪个后端更快”，而是 “内存还够不够装下模型”。更关键的是，32GB 内存是 CPU 与 iGPU 共享的同一块物理内存。这意味着，如果要在这台计算机上部署模型，那么模型权重、KV cache、Windows 本身、以及正在开的 IDE 全都要从这里头分，这决定了问题的答案不是显卡的性能，而是这台机器能分配多少内存给模型做推理。
-
-总而言之，这次实验的主要目标是：确定 30B 级的代码模型在这台机器上能不能跑，如果能跑，它能快到什么程度。
-
-### 模型选择：为什么是 qwen3-coder:30b
+#### 模型选择：为什么是 qwen3-coder:30b
 
 在没有独立显卡、CPU 与 iGPU 共享同一块物理内存的机器上选择要部署的模型时，我们首先要考虑的是模型能不能顺利被加载，然后才是跑得快不快。换言之，只要这台机器的内存能容纳模型权重与运行时开销，就应当把**激活参数量**作为重要的选型指标。毕竟，激活参数低就意味着单 token 的权重读取量与计算量都更小，但眼下这台机器的瓶颈恰恰是内存带宽而不是算力。按这个口径，激活参数量较低的 MoE 模型**值得优先于总参数量相近甚至更小的 dense 模型去评估**。
 
@@ -1283,7 +1313,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 另外，对于实验的对照组，我们的选择也很自然：就是此前已在同一台机器上测试过的 `qwen3:8b`（dense，8B，5.2     GB）。不过两者在架构、规模与训练目标上都不一样，这组对照只能提供一个方向性的观察。关于这一点，我们稍后会做更为详细的分析。
 
-### 实测结果：CPU 与 iGPU 上的吞吐
+#### 实测结果：CPU 与 iGPU 上的吞吐
 
 沿用实验二那套 `ollama_bench.py`（同样是 CPU 与 iGPU 两套隔离实例、每套 3 轮采样），结果如表 8 所示：
 
@@ -1312,7 +1342,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 在日常运行的 11434 端口上复测（模型已在内存中），实际生成速率 26.27 tok/s，与上表吻合。
 
-### 内存账：这才是真正的约束
+#### 内存账：这才是真正的约束
 
 谈 “占多少内存” 之前，先把这台机器的内存分成三块，混在一起算没有意义：
 
@@ -1324,10 +1354,14 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 |状态|系统可用内存|现象|
 |---|---|---|
-|模型卸载|24.22 GB|一切正常|
-|模型常驻|**0.42 GB**|页面交换严重，生成速率跌到 1.74 tok/s|
+|模型卸载|24.22 GiB|一切正常|
+|模型常驻|**0.42 GiB**|页面交换严重，生成速率跌到 1.74 tok/s|
 
-**表 9**：模型常驻与否对整机可用内存的影响（整机物理内存 31.49 GB）
+**表 9**：模型常驻与否对整机可用内存的影响（整机物理内存 31.49 GiB）
+
+> [!NOTE] 口径说明
+>
+> 表中数字取自 Windows 任务管理器的 “内存” 面板。界面把单位标成 “GB”，实际数值是二进制单位 GiB（1 GiB = 2³⁰ 字节），全文统一按 GiB 记。
 
 根因是上下文长度。这台机器上运行的 Ollama 是**桌面版（带 UI 的 `ollama app`）**，它的上下文长度存在 SQLite 的设置表里，实测初始值为 **262144**（256K）：
 
@@ -1354,7 +1388,7 @@ update settings set context_length = 16384;
 
 改完后需要**重启 Ollama 应用**（设置在启动时读取），模型常驻时系统可用内存回到可接受水平，热请求速率恢复到 26.27 tok/s。
 
-### 工具调用与接口兼容性
+#### 工具调用与接口兼容性
 
 作为要接进日常编程流程的模型，除了 “会写代码” 还得 “会调工具”。用 Ollama 的 `/api/chat` 传入两个函数定义（`read_file`、`grep`），模型正确产出了工具调用：
 
@@ -1364,7 +1398,7 @@ update settings set context_length = 16384;
 
 此外 `POST /v1/chat/completions` 的 OpenAI 兼容端点也正常工作（接口约定见 [OpenAI 兼容接口文档](https://docs.ollama.com/api/openai-compatibility)，带 `Authorization: Bearer ollama` 头），这一点对编辑器插件（如 Continue、Cline）很关键 —— 它们默认走 OpenAI 协议。
 
-### 小结：这次实验带来的判断
+#### 小结：这次实验带来的判断
 
 1. **无独显机器的模型上限，比想象中宽。** 前提是内存装得下，且选的是激活参数较低的模型：约 18 GiB 的 `qwen3-coder:30b`（30.5B 总参、3.3B 激活）在这台机器上跑出 27.79 tok/s，工具调用与 OpenAI 兼容接口都齐备，已经足够承担 “本地代码补全 + 简单重构 + 工具辅助” 这类日常任务。需要提醒的是，这个结论只在 “内存够 + 上下文压到 16K 量级” 的前提下成立；一旦开回 256K 上下文，同一个模型会被换页拖到 1.74 tok/s。
 
@@ -1385,7 +1419,7 @@ update settings set context_length = 16384;
 - **峰值内存占用**：只记录了 Ollama API 返回的 `size` / `size_vram` 与任务管理器里的 “可用内存” 这两个**瞬时快照**，没有采样 RSS 曲线，因此**没有峰值数据**（这也解释了表 9 为什么只能给 “模型卸载 / 模型常驻” 两个状态点）。
 - **KV Cache 占用**：只在 `qwen3:8b` 的环境变量调优里从日志读到过（5760 MiB → 3060 MiB），30B 场景**没有直接测量**，只能按下面的公式推算。
 
-未测项还有两项值得一提：长 prompt（>1K token）下的 prefill 表现，以及 TPOT 与分位延迟（P50 / P95）—— 这两项都需要专门的压测脚本，本文没有做。并发扩展性另在 “工程化落地 → 并发限流” 一节补测（表 11），但那一组用的是 3B 模型与独立实例，结论不能直接外推到本文的 8B 与 30B 配置。
+未测项还有两项值得一提：长 prompt（>1K token）下的 prefill 表现，以及 TPOT 与分位延迟（P50 / P95）—— 这两项都需要专门的压测脚本，本文没有做。并发扩展性另在 “工程化落地 → 并发限流” 一节补测（表 12），但那一组用的是 3B 模型与独立实例，结论不能直接外推到本文的 8B 与 30B 配置。
 
 KV cache 的容量可以按模型结构与上下文长度直接推算（以下是**推导值**，不是实测值）：
 
@@ -1407,7 +1441,34 @@ qwen3:8b（qwen3）：2 × 36 层 × 8 个 KV 头 × 128 × 2 B(f16) ≈ 144 KiB
 
 本节讨论的都是服务化层面的工程问题，不再涉及新的性能实测，示例配置沿用 `llama3.2:3b`。
 
-前面所有实验都默认 “服务就在 localhost、只有一个人在单独使用”。一旦把这套 LLM 服务真正放进团队或产品环境，就会立刻冒出三个新问题：**谁来鉴权、并发打过来怎么办、模型答不出来时系统怎么办**。这一节把这三件事拆开讲。
+前面所有实验都默认 “服务就在 localhost、只有一个人在单独使用”。一旦把这套 LLM 服务真正放进团队或产品环境，就会立刻冒出三个新问题：**谁来鉴权、并发打过来怎么办、模型答不出来时系统怎么办**。这一节先交代服务框架的选型依据 —— 也就是为什么这台机器上用的是 Ollama 而不是 vLLM，再把这三件事拆开讲。
+
+### 服务框架选型：为什么这台机器上没有用 vLLM
+
+先说清楚一件事：全文用的都是 Ollama，不是因为别的框架不好，而是 **平台约束**。前面几轮实验反复强调过，这台机器只有 Windows 11 与一块 Arc 140V 核显（共享内存），没有独立显卡 —— 而主流推理服务框架的第一道门槛，就卡在 GPU 平台支持上。
+
+| 框架 | 官方文档给出的硬件支持 | 在本机的落地成本 |
+|---|---|---|
+| **Ollama** | NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，Windows 与 Linux 走额外 GPU 支持（Vulkan） | 原生安装、包装完即用，本文全部实验的基础 |
+| **llama.cpp `llama-server`** | CPU、Apple Metal、Vulkan 等本地后端，提供 OpenAI 兼容的 HTTP 服务 | 要自行取二进制或编译、自管权重与量化参数；Ollama 底层的推理服务就是它 —— 实验三日志里那行 `llama-server started in 175.45 seconds` 出自这一层（实测） |
+| **vLLM** | NVIDIA CUDA、AMD ROCm、Intel XPU、Apple Silicon；CPU 另有 Intel / AMD x86 等路径 | GPU 安装页要求 **OS: Linux**，并写明 “vLLM does not support Windows natively”，Windows 上需走 WSL2；Intel XPU 路径还要拉源码构建、安装 `vllm-xpu-kernels` 与 OneAPI 依赖 |
+| **TensorRT-LLM** | 官方 “Supported Hardware” 一节只列 NVIDIA GPU 架构（Blackwell / Hopper / Ada Lovelace / Ampere 等） | 需要 NVIDIA GPU，本机不满足 |
+| **TGI** | 官方 Intel 路线是 Intel Data Center GPU（Max1100 / Max1550）走 Docker 镜像；CPU 路线依赖 Intel Extension for PyTorch | 面向数据中心卡与服务器，不是消费级核显 |
+
+**表 10**：本地可选推理服务框架的官方硬件支持与本机落地成本对照
+
+表中信息分别来自 [Ollama 硬件支持文档](https://docs.ollama.com/gpu)、[llama.cpp `llama-server` 说明](https://github.com/ggml-org/llama.cpp/tree/master/tools/server)、[vLLM 官方安装文档](https://docs.vllm.ai/en/stable/getting_started/installation/)、[vLLM GPU 安装页](https://docs.vllm.ai/en/stable/getting_started/installation/gpu.html)、[TensorRT-LLM 支持硬件](https://nvidia.github.io/TensorRT-LLM/latest/supported-hardware.html) 与 [TGI 的 Intel GPU 部署文档](https://huggingface.co/docs/text-generation-inference/en/installation_intel)。
+
+这里最容易被误解的是 vLLM：它的 Intel XPU 后端确实把 “Intel ARC GPU” 写进了支持硬件列表，所以 “vLLM 跑不了核显” 这个说法并不准确 —— 准确的说法是，**在这台 Windows 机器上要把 vLLM 跑起来，得先付出 WSL2 加源码构建的代价**，而它换来的是连续批处理与 PagedAttention 这类为高并发场景设计的优化。
+
+生产级服务框架也是在这个方向上做文章的：[Efficient Memory Management for Large Language Model Serving with PagedAttention（arXiv:2309.06180）](https://arxiv.org/abs/2309.06180) 用分页式的 KV cache 管理把显存浪费降到接近零，同等延迟下的服务吞吐因此提升 2~4 倍。理解了它，就能明白 “显存预算 ≈ 并发数 × 上下文长度” 这个经验公式背后的工程动机。
+
+这些能力值不值得为它折腾，取决于负载形态：
+
+- **本文的实验场景（单机、单人使用）**：不值得。vLLM 的核心价值 —— PagedAttention 带来的显存利用率提升、连续批处理带来的吞吐增益 —— 都要靠 “多个请求同时打进来” 才能兑现。单机一个人用，`OLLAMA_NUM_PARALLEL=1` 的排队模型（见后文的 “并发限流” 一节）已经够用，省下的搭建成本远比省下的算力值钱。
+- **换成有独显、多人共用的服务器时**：结论会反过来。那时 PagedAttention 就不再只是 “读过的论文” —— 上面引的那篇正是 vLLM 的设计基础；再加上 OpenAI 兼容 API 与 Prometheus 指标暴露（见 [vLLM 快速上手](https://docs.vllm.ai/en/stable/getting_started/quickstart/) 与 [生产指标文档](https://docs.vllm.ai/en/stable/usage/metrics.html)），它才是这类场景的默认答案。
+
+所以这张表不是 “谁更强” 的排名，而是 “在什么硬件上该选谁” 的映射：先看硬件平台对不对，再看负载形态，最后才比功能。
 
 ### 鉴权：Ollama 本身没有用户体系
 
@@ -1415,7 +1476,7 @@ Ollama 的定位是 “本地工具”：官方 FAQ 写明它默认绑定 `127.0
 
 换句话说，如果直接把绑定地址改成 `0.0.0.0`，就等于把一个没有鉴权的模型服务裸露在局域网上，这一点必须先说清楚（详见 [Ollama 官方 FAQ](https://docs.ollama.com/faq)）。
 
-工程上的常规做法是：让 Ollama 继续只监听回环地址，在它前面放一层反向代理（Nginx / Caddy / API Gateway），由代理负责 TLS 终止与鉴权。三层的职责划分与建议做法见下表 10。
+工程上的常规做法是：让 Ollama 继续只监听回环地址，在它前面放一层反向代理（Nginx / Caddy / API Gateway），由代理负责 TLS 终止与鉴权。三层的职责划分与建议做法见下表 11。
 
 |层次|职责|建议做法|
 |---|---|---|
@@ -1423,12 +1484,9 @@ Ollama 的定位是 “本地工具”：官方 FAQ 写明它默认绑定 `127.0
 |反向代理|TLS、API Key 校验、限流、访问日志|校验失败直接返回 401 / 403，不转发到后端|
 |业务服务|持有密钥、拼装 prompt、做降级|密钥只放在服务端环境变量或密钥管理服务里，绝不下发到前端|
 
-**表 10**：LLM 服务的分层安全架构
+**表 11**：LLM 服务的分层安全架构
 
 多租户之间还要注意 **prompt 与模型资源的隔离**：共享同一个 Ollama 实例时，不同租户的请求会进入同一个并发队列，互相挤占显存与 K/V cache。若租户之间需要硬隔离，就为每个租户（或每个环境）起独立实例，并用 `--models-dir` 指定各自的模型仓库目录。
-
-生产级服务框架同样在这个问题上做文章：[Efficient Memory Management for Large Language Model Serving with PagedAttention（arXiv:2309.06180）](https://arxiv.org/abs/2309.06180) 用分页式的 KV cache 管理把显存浪费降到接近零，同等延迟下的服务吞吐因此提升 2~4 倍。
-本地单机场景用不上这套机制，但理解了它，就能明白 “显存预算 ≈ 并发数 × 上下文长度” 这个经验公式背后的工程动机。
 
 ### 并发限流：让排队发生在可控的地方
 
@@ -1442,7 +1500,7 @@ Ollama 的并发模型是 “排队制” 而非 “抢占制”：默认 `OLLAM
 
 #### 实测：`OLLAMA_NUM_PARALLEL` 到底能换来多少吞吐
 
-上面那句 “随 `NUM_PARALLEL × CONTEXT_LENGTH` 线性增长” 说的是**内存**，不是吞吐。为了看清后者，本文单独起了一套实例（端口 11500，不影响日常的 11434），模型 `llama3.2:3b`、`num_predict=128`、`temperature=0`、`OLLAMA_CONTEXT_LENGTH=4096`，CPU 与 iGPU 各测一遍，每个档位两轮采样，结果如表 11 所示。
+上面那句 “随 `NUM_PARALLEL × CONTEXT_LENGTH` 线性增长” 说的是**内存**，不是吞吐。为了看清后者，本文单独起了一套实例（端口 11500，不影响日常的 11434），模型 `llama3.2:3b`、`num_predict=128`、`temperature=0`、`OLLAMA_CONTEXT_LENGTH=4096`，CPU 与 iGPU 各测一遍，每个档位两轮采样，结果如表 12 所示。
 
 |后端|`OLLAMA_NUM_PARALLEL`|单请求 tok/s（并发 1）|并发数 = `NUM_PARALLEL` 时的聚合 tok/s|扩展比|
 |---|---|---|---|---|
@@ -1453,7 +1511,7 @@ Ollama 的并发模型是 “排队制” 而非 “抢占制”：默认 `OLLAM
 |iGPU（Arc 140V）|2|16.7 ~ 17.9|27.2 ~ 29.3|1.5 ~ 1.7×|
 |iGPU（Arc 140V）|4|16.8 ~ 17.3|44.7 ~ 51.2|2.6 ~ 3.0×|
 
-**表 11**：`OLLAMA_NUM_PARALLEL` 与并发请求数对吞吐的影响（每档两轮采样取区间；扩展比 = 同一轮内聚合 tok/s ÷ 单请求 tok/s。`NUM_PARALLEL=1` 的两列本是同一次测量，实测仍有 1%~2% 的轮间漂移，故按区间记）
+**表 12**：`OLLAMA_NUM_PARALLEL` 与并发请求数对吞吐的影响（每档两轮采样取区间；扩展比 = 同一轮内聚合 tok/s ÷ 单请求 tok/s。`NUM_PARALLEL=1` 的两列本是同一次测量，实测仍有 1%~2% 的轮间漂移，故按区间记）
 
 几点可以直接读出来的结论：
 
@@ -1486,7 +1544,7 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
 
 ### 上线前检查清单
 
-把上面的要点收敛成一张可以直接对照打勾的清单（表 12）：
+把上面的要点收敛成一张可以直接对照打勾的清单（表 13）：
 
 |检查项|判据|
 |---|---|
@@ -1498,7 +1556,7 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
 |隔离|多租户独立实例或独立 `--models-dir`|
 |可观测|记录 `eval_count` / `eval_duration`，以 P95 而非均值评估延迟|
 
-**表 12**：LLM 服务上线前的安全与稳定性检查清单
+**表 13**：LLM 服务上线前的安全与稳定性检查清单
 
 ## 参考资料
 
@@ -1508,6 +1566,12 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
   - [Ollama 硬件支持文档](https://docs.ollama.com/gpu)
   - [Ollama 官方 FAQ](https://docs.ollama.com/faq)
   - [Ollama OpenAI 兼容接口文档](https://docs.ollama.com/api/openai-compatibility)
+  - [vLLM 官方安装文档（支持的硬件平台）](https://docs.vllm.ai/en/stable/getting_started/installation/)
+  - [vLLM GPU 安装页（要求 OS 为 Linux、Windows 需 WSL2、Intel XPU 需源码构建）](https://docs.vllm.ai/en/stable/getting_started/installation/gpu.html)
+  - [vLLM 快速上手（OpenAI 兼容 API 服务）](https://docs.vllm.ai/en/stable/getting_started/quickstart/)
+  - [vLLM 生产指标文档（Prometheus）](https://docs.vllm.ai/en/stable/usage/metrics.html)
+  - [TensorRT-LLM 支持硬件](https://nvidia.github.io/TensorRT-LLM/latest/supported-hardware.html)
+  - [TGI：在 Intel GPU 上部署（Max1100 / Max1550 + Docker）](https://huggingface.co/docs/text-generation-inference/en/installation_intel)
   - [OpenVINO NPU Device 官方文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)
   - [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)
   - [OpenVINO GenAI 在 NPU 上的推理](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html)
@@ -1529,6 +1593,7 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
 - 代码仓库与模型：
   - [OpenVINO GenAI GitHub 仓库](https://github.com/openvinotoolkit/openvino.genai)
   - [Ollama GitHub 仓库](https://github.com/ollama/ollama)
+  - [llama.cpp `llama-server`（OpenAI 兼容 HTTP 服务）](https://github.com/ggml-org/llama.cpp/tree/master/tools/server)
   - [Hugging Face：OpenVINO/Qwen2.5-1.5B-instruct-int4-ov（实验二所用的 IR 模型）](https://huggingface.co/OpenVINO/Qwen2.5-1.5B-instruct-int4-ov)
   - [Hugging Face：Qwen/Qwen3-8B（Ollama 侧的对比模型）](https://huggingface.co/Qwen/Qwen3-8B)
   - [Ollama 官方模型库：qwen3-coder:30b（架构、参数量与量化规格）](https://ollama.com/library/qwen3-coder:30b)
