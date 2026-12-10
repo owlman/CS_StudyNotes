@@ -65,7 +65,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
 `requirements.txt`：
 
-```
+```requirements.txt
 openvino>=2026.4.1
 openvino-genai>=2026.4.1
 openvino-tokenizers>=2026.4.1
@@ -137,7 +137,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 
 ### 输出怎么读
 
-```
+```bash
 [NPU] 加载+编译耗时 25.56s        ← 一次性成本，别和 tok/s 混在一起看
 [NPU] warmup 1/1 耗时 1.87s
 [NPU] run1:   1.50s    35 tok  ->  23.39 tok/s
@@ -218,7 +218,7 @@ shape 越小编译越快，但单 token 吞吐基本封顶在 20–25 tok/s。
 
 ### 输出怎么读
 
-```
+```bash
 [mode] igpu —— iGPU（Vulkan 后端）（端口 11801）
 [igpu] warmup 1/1 耗时 41.70s，load 35.85s
 [igpu] size=5.19 GiB  size_vram=5.19 GiB  on_gpu=True     ← 确认真的进了显存
@@ -288,7 +288,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 
 跑完会打印累计历史：
 
-```
+```bash
 历史记录（results\history.jsonl）：
 2026-11-15T14:24:28  openvino-genai OpenVINO/Qwen2.5-1.5B-instruct-int4-ov NPU=22.797
 2026-11-15T14:25:30  openvino-genai OpenVINO/Qwen2.5-1.5B-instruct-int4-ov GPU=38.22  CPU=37.96
@@ -298,7 +298,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 
 ## 七、结果文件
 
-```
+```bash
 results/
 ├── ov-20261115-142428.json       # 单次完整结果（含 env、每轮耗时、样例输出）
 ├── ollama-20261115-140953.json
@@ -392,7 +392,7 @@ update settings set context_length = 16384;
 
 ## 十一、目录结构
 
-```
+```bash
 ollama_test_NPU/
 ├── ov_bench.py           # OpenVINO：NPU / GPU / CPU
 ├── ollama_bench.py       # Ollama：CPU / iGPU(Vulkan)
