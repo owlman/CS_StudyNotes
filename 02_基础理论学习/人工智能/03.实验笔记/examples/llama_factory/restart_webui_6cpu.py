@@ -6,7 +6,7 @@ import subprocess, os, time
 
 LLAMACLI = r'D:\PythonVenv\global312\Scripts\llamafactory-cli.exe'
 LOG_DIR = r'C:\Users\Administrator\AppData\Local\Temp\opencode'
-WORK_DIR = r'D:\Working\writing\CS_StudyNotes\02_基础理论学习\人工智能\01.学习笔记\examples\llama_factory'
+WORK_DIR = r'D:\Working\writing\CS_StudyNotes\02_基础理论学习\人工智能\03.实验笔记\examples\llama_factory'
 
 env = dict(os.environ)
 env['OMP_NUM_THREADS'] = '6'
