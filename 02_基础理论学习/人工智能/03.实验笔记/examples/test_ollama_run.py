@@ -3,7 +3,7 @@
 依次访问本机（localhost）与局域网（my-openclaw）上的 Ollama 服务，
 向两个端点发送同一个 prompt 并打印模型的回答。
 
-对应笔记：《LLM 的部署与测试》一文中"使用 Python 调用本地 Ollama 模型"一节。
+对应笔记：《LLM 的部署实验》一文中"使用 Python 调用本地 Ollama 模型"一节。
 """
 
 from typing import TypedDict

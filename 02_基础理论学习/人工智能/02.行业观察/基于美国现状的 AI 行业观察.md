@@ -56,4 +56,4 @@ Karp 认为：如果 OpenAI 和 Anthropic 的模型真能带来它们吹嘘的�
   - Palantir. [*Investor Relations*](https://investors.palantir.com/)：被批评方的官方口径，可与 Karp 的说法交叉验证。
 - **本系列关联笔记**
   - [[AI 研究方法的演变]] —— “基础模型—预训练—后训练” 这条技术脉络的来龙去脉。
-  - [[LLM 的部署与测试]] —— token 计价如何对应到实际的推理成本与硬件开销。
+  - [[LLM 的部署实验]] —— token 计价如何对应到实际的推理成本与硬件开销。

@@ -6,7 +6,7 @@ Intel Lunar Lake（Core Ultra 7 258V）本地大模型推理基准 —— **NPU 
 目的是**一条命令跑出一张可比的速度表**，而不是每次现写探针脚本。
 
 > 项目位置：`CS_StudyNotes/02_基础理论学习/人工智能/03.实验笔记/examples/ollama_test_NPU/`
-> 配套笔记：《[[LLM 的部署与测试]]》的 “实验二：NPU / iGPU / CPU 三方推理后端选型实测” 一节。
+> 配套笔记：《[[LLM 的部署实验]]》的 “实验二：NPU / iGPU / CPU 三方推理后端选型实测” 一节。
 
 ---
 
