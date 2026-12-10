@@ -1171,13 +1171,13 @@ ollama_test_NPU
 
 ### 为什么测 NPU 只能用 OpenVINO
 
-在 [Ollama 官方文档](https://docs.ollama.com/gpu)中，我们可以看到关于硬件支持的加速路径一共有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。** 关于这一点，我们自己也在这台计算机上做了交叉验证：当前安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
+在 [Ollama 官方文档](https://docs.ollama.com/gpu)中，我们可以看到关于硬件支持的加速路径一共有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。** 关于这一点，我们也可以在自己所在的计算机上做交叉验证。例如在这里，当前安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
 
 归根结底，**想测 NPU，只能换 OpenVINO GenAI；想看 Ollama 自身的调优收益，就只能在 CPU 与 iGPU 之间比较。** 这也是我们在这个配套工程中将相关测试拆成两个独立脚本、而不是写成一个 “通用工具” 的原因（GenAI 侧的推理入口与最小示例见 [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)）。
 
 ### OpenVINO 侧：NPU 的两条硬约束
 
-另外，在正式动手编写测试脚本之前，本文还查阅了 OpenVINO 官方文档，其中如下两条关于 NPU 的说明值得先提出来（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
+另外，在正式动手编写测试脚本之前，我还查阅了 OpenVINO 官方文档，其中如下两条关于 NPU 的说明值得先提出来（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
 
 1. NPU 是随 Intel Core Ultra 一代引入的低功耗硬件单元，因此，**在执行实验之前需要系统已安装 NPU 驱动**（驱动版本要求与配置见 [OpenVINO Intel NPU 配置指南](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-npu.html)）；
 2. NPU 上的动态 shape 支持目前仍是 preview（实验性）特性，**只有 `Compiler-In-Plugin` 编译类型支持动态 shape**，`Compiler-In-Driver` 路径不支持；从 NPU40XX（Lunar Lake）平台起才提供该能力，并要求 Windows NPU 驱动的版本需在 32.0.100.4621 以上。
