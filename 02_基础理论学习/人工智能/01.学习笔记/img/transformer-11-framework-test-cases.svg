@@ -1,57 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
-  <title>配套代码的实测结果：10 个用例全部通过，300 步训练 loss 3.46 → 0.002</title>
-  <desc>左侧为 tests/test_transformer_minimal.py 的 10 个用例逐条通过；右侧为 demo_train.py 训练 300 步的 loss 下降曲线（对数纵轴）</desc>
+  <title>配套代码的实测结果：11 个用例全部通过，300 步训练 loss 3.46 → 0.002</title>
+  <desc>左侧为 tests/test_transformer_minimal.py 的 11 个用例逐条通过；右侧为 demo_train.py 训练 300 步的 loss 下降曲线（对数纵轴）</desc>
   <defs>
     <marker id="arwO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#D97A47"/></marker>
     <marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5A8AAA"/></marker>
   </defs>
   <rect width="1600" height="900" fill="#F5E6C8"/>
-  <text x="800" y="66" font-size="40" font-weight="700" text-anchor="middle" fill="#6B4423">配套代码实测：10 个用例全部通过，300 步训练 loss 3.46 → 0.002</text>
+  <text x="800" y="66" font-size="40" font-weight="700" text-anchor="middle" fill="#6B4423">配套代码实测：11 个用例全部通过，300 步训练 loss 3.46 → 0.002</text>
   <line x1="520" y1="88" x2="1080" y2="88" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
   <text x="800" y="122" font-size="22" text-anchor="middle" fill="#8B6F47">CPU 环境、无 GPU：全部验证均可复现</text>
   <rect x="60" y="160" width="740" height="660" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
   <text x="430" y="204" font-size="26" font-weight="700" text-anchor="middle" fill="#5A8AAA">tests/test_transformer_minimal.py</text>
-  <text x="430" y="238" font-size="20" text-anchor="middle" fill="#8A6A4F">10 / 10 PASS</text>
+  <text x="430" y="238" font-size="20" text-anchor="middle" fill="#8A6A4F">11 / 11 PASS</text>
   <circle cx="121" cy="280" r="11" fill="#7A8C6F"/>
   <path d="M 114 280 L 119 285 L 129 273" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="142" y="286" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_causality</text>
   <text x="782" y="286" font-size="16" fill="#8A6A4F" text-anchor="end">因果性正确</text>
-  <circle cx="121" cy="332" r="11" fill="#7A8C6F"/>
-  <path d="M 114 332 L 119 337 L 129 325" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="338" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_dropout_and_determinism</text>
-  <text x="782" y="338" font-size="16" fill="#8A6A4F" text-anchor="end">推理态确定</text>
-  <circle cx="121" cy="384" r="11" fill="#7A8C6F"/>
-  <path d="M 114 384 L 119 389 L 129 377" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="390" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_gqa_group_mapping</text>
-  <text x="782" y="390" font-size="16" fill="#8A6A4F" text-anchor="end">GQA 分组正确</text>
-  <circle cx="121" cy="436" r="11" fill="#7A8C6F"/>
-  <path d="M 114 436 L 119 441 L 129 429" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="442" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_gqa_kv_cache_shares_kv</text>
-  <text x="782" y="442" font-size="16" fill="#8A6A4F" text-anchor="end">组内共享 K/V</text>
-  <circle cx="121" cy="488" r="11" fill="#7A8C6F"/>
-  <path d="M 114 488 L 119 493 L 129 481" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="494" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_kv_cache_consistency</text>
-  <text x="782" y="494" font-size="16" fill="#8A6A4F" text-anchor="end">缓存与全量一致</text>
-  <circle cx="121" cy="540" r="11" fill="#7A8C6F"/>
-  <path d="M 114 540 L 119 545 L 129 533" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="546" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_mini_gpt_forward_and_generate</text>
-  <text x="782" y="546" font-size="16" fill="#8A6A4F" text-anchor="end">最小 LM 可生成</text>
-  <circle cx="121" cy="592" r="11" fill="#7A8C6F"/>
-  <path d="M 114 592 L 119 597 L 129 585" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="598" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_mini_gpt_kv_cache_matches_full_forward</text>
-  <text x="782" y="598" font-size="16" fill="#8A6A4F" text-anchor="end">整模型缓存一致</text>
-  <circle cx="121" cy="644" r="11" fill="#7A8C6F"/>
-  <path d="M 114 644 L 119 649 L 129 637" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="650" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_padding_mask</text>
-  <text x="782" y="650" font-size="16" fill="#8A6A4F" text-anchor="end">填充位被屏蔽</text>
-  <circle cx="121" cy="696" r="11" fill="#7A8C6F"/>
-  <path d="M 114 696 L 119 701 L 129 689" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="702" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_rope_relative_property</text>
-  <text x="782" y="702" font-size="16" fill="#8A6A4F" text-anchor="end">仅依赖相对位置</text>
-  <circle cx="121" cy="748" r="11" fill="#7A8C6F"/>
-  <path d="M 114 748 L 119 753 L 129 741" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="142" y="754" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_shape_preservation</text>
-  <text x="782" y="754" font-size="16" fill="#8A6A4F" text-anchor="end">形状守恒</text>
+  <circle cx="121" cy="328" r="11" fill="#7A8C6F"/>
+  <path d="M 114 328 L 119 333 L 129 321" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="334" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_dropout_and_determinism</text>
+  <text x="782" y="334" font-size="16" fill="#8A6A4F" text-anchor="end">推理态确定</text>
+  <circle cx="121" cy="376" r="11" fill="#7A8C6F"/>
+  <path d="M 114 376 L 119 381 L 129 369" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="382" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_gqa_group_mapping</text>
+  <text x="782" y="382" font-size="16" fill="#8A6A4F" text-anchor="end">GQA 分组正确</text>
+  <circle cx="121" cy="424" r="11" fill="#7A8C6F"/>
+  <path d="M 114 424 L 119 429 L 129 417" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="430" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_gqa_kv_cache_shares_kv</text>
+  <text x="782" y="430" font-size="16" fill="#8A6A4F" text-anchor="end">组内共享 K/V</text>
+  <circle cx="121" cy="472" r="11" fill="#7A8C6F"/>
+  <path d="M 114 472 L 119 477 L 129 465" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="478" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_kv_cache_consistency</text>
+  <text x="782" y="478" font-size="16" fill="#8A6A4F" text-anchor="end">缓存与全量一致</text>
+  <circle cx="121" cy="520" r="11" fill="#7A8C6F"/>
+  <path d="M 114 520 L 119 525 L 129 513" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="526" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_mini_gpt_forward_and_generate</text>
+  <text x="782" y="526" font-size="16" fill="#8A6A4F" text-anchor="end">最小 LM 可生成</text>
+  <circle cx="121" cy="568" r="11" fill="#7A8C6F"/>
+  <path d="M 114 568 L 119 573 L 129 561" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="574" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_mini_gpt_kv_cache_matches_full_forward</text>
+  <text x="782" y="574" font-size="16" fill="#8A6A4F" text-anchor="end">整模型缓存一致</text>
+  <circle cx="121" cy="616" r="11" fill="#7A8C6F"/>
+  <path d="M 114 616 L 119 621 L 129 609" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="622" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_padding_mask</text>
+  <text x="782" y="622" font-size="16" fill="#8A6A4F" text-anchor="end">填充位被屏蔽</text>
+  <circle cx="121" cy="664" r="11" fill="#7A8C6F"/>
+  <path d="M 114 664 L 119 669 L 129 657" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="670" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_rope_relative_property</text>
+  <text x="782" y="670" font-size="16" fill="#8A6A4F" text-anchor="end">仅依赖相对位置</text>
+  <circle cx="121" cy="712" r="11" fill="#7A8C6F"/>
+  <path d="M 114 712 L 119 717 L 129 705" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="718" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_shape_preservation</text>
+  <text x="782" y="718" font-size="16" fill="#8A6A4F" text-anchor="end">形状守恒</text>
+  <circle cx="121" cy="760" r="11" fill="#7A8C6F"/>
+  <path d="M 114 760 L 119 765 L 129 753" stroke="#FFF8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="142" y="766" font-size="18" fill="#6B4423" font-family="'Consolas', 'Menlo', monospace">test_sinusoidal_pe_kv_cache_consistency</text>
+  <text x="782" y="766" font-size="16" fill="#8A6A4F" text-anchor="end">正弦 PE 位置对齐</text>
   <rect x="840" y="160" width="700" height="660" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
   <text x="1190" y="204" font-size="26" font-weight="700" text-anchor="middle" fill="#D97A47">demo_train.py --steps 300</text>
   <text x="1190" y="238" font-size="19" text-anchor="middle" fill="#8A6A4F">词表 31 · 样本 30 · 序列长 32 · 参数量 101,760</text>
@@ -91,5 +95,5 @@
   <circle cx="1470.0" cy="685.0" r="6" fill="#D97A47"/>
   <text x="934.0" y="286.0" font-size="19" font-weight="700" fill="#D97A47">3.4623</text>
   <text x="1462.0" y="667.0" font-size="19" font-weight="700" text-anchor="end" fill="#D97A47">0.0022</text>
-  <text x="1195" y="790" font-size="19" text-anchor="middle" fill="#6B4423">训练耗时约 2 秒（CPU），模型稳定复现语料模式</text>
+  <text x="1195" y="790" font-size="19" text-anchor="middle" fill="#6B4423">训练耗时约 3 秒（CPU），模型稳定复现语料模式</text>
 </svg>
