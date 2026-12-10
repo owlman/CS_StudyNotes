@@ -14,7 +14,8 @@
 4. KV Cache：增量解码与一次性前向的 logits 一致；
 5. GQA：查询头与 KV 头的分组映射正确；
 6. RoPE：注意力分数只依赖相对位置；
-7. Dropout：训练态与推理态行为不同，推理态确定性。
+7. Dropout：训练态与推理态行为不同，推理态确定性；
+8. 正弦位置编码：启用 KV Cache 时，位置编码也要按绝对下标取行。
 """
 
 from __future__ import annotations
@@ -177,6 +178,32 @@ def test_mini_gpt_kv_cache_matches_full_forward() -> None:
         max_seq_len=32,
         use_kv_cache=True,
         use_rope=True,
+    ).eval()
+    ids = torch.randint(0, 32, (1, 7))
+    caches = [KVCache() for _ in model.blocks]
+    with torch.no_grad():
+        full = model(ids)
+        model(ids[:, :4], caches=caches, positions=torch.arange(4)[None])
+        step = model(ids[:, 4:7], caches=caches, positions=torch.arange(4, 7)[None])
+    assert torch.allclose(full[:, 4:7], step, atol=1e-4)
+
+
+def test_sinusoidal_pe_kv_cache_consistency() -> None:
+    """正弦位置编码下，KV Cache 增量解码的 logits 也要与一次性前向一致。
+
+    这是 ``MiniGPT.forward`` 里最容易出错的一处：正弦编码表必须按 ``positions``
+    的绝对下标取行，不能按本次输入的 token 数取前 n 行——增量解码每次只喂
+    一个新 token，按序号取行会让所有 token 共享第 0 位的编码。
+    """
+    torch.manual_seed(1)
+    model = MiniGPT(
+        vocab_size=32,
+        d_model=32,
+        n_head=4,
+        n_layer=2,
+        max_seq_len=32,
+        use_kv_cache=True,
+        use_rope=False,  # 正弦位置编码，而非 RoPE
     ).eval()
     ids = torch.randint(0, 32, (1, 7))
     caches = [KVCache() for _ in model.blocks]

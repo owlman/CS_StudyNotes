@@ -459,7 +459,14 @@ class MiniGPT(nn.Module):
         B, n = input_ids.shape
         h = self.tok_emb(input_ids)
         if not self.use_rope:
-            h = h + self._sinusoidal_pe(n, input_ids.device).unsqueeze(0)
+            if positions is None:
+                pe = self._sinusoidal_pe(n, input_ids.device).unsqueeze(0)
+            else:
+                # 增量解码时 n 只是本次新增的 token 数，positions 才是绝对下标，
+                # 必须按 positions 索引编码表，否则每次都只能取到第 0 位的编码。
+                need = int(positions.max().item()) + 1
+                pe = self._sinusoidal_pe(need, input_ids.device)[positions]
+            h = h + pe
 
         for i, block in enumerate(self.blocks):
             cache = None if caches is None else caches[i]

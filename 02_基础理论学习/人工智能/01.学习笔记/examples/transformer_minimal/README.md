@@ -10,7 +10,7 @@ transformer_minimal/
 ├── model.py                      # 核心实现（注意力、FFN、Norm、解码器块、最小 LM）
 ├── demo_train.py                 # 端到端演示：字符级小语料上训练并生成
 ├── tests/
-│   └── test_transformer_minimal.py   # 10 个用例，逐条验证关键性质
+│   └── test_transformer_minimal.py   # 11 个用例，逐条验证关键性质
 ├── requirements.txt              # 依赖（CPU 版 PyTorch）
 └── README.md
 ```
@@ -38,14 +38,14 @@ transformer_minimal/
 uv venv .venv --python 3.12
 uv pip install --python .venv/Scripts/python.exe torch numpy --index-url https://download.pytorch.org/whl/cpu
 
-# 2) 跑测试（10 个用例，全部通过）
+# 2) 跑测试（11 个用例，全部通过）
 .venv/Scripts/python.exe tests/test_transformer_minimal.py
 
 # 3) 跑端到端演示
 .venv/Scripts/python.exe demo_train.py --steps 300
 ```
 
-预期输出（实测，CPU、约 2 秒）：
+预期输出（实测，CPU、约 3 秒）：
 
 ```text
 词表大小=31  样本数=30  序列长度=32
@@ -55,7 +55,7 @@ step   50  loss 2.9644
 step  100  loss 0.1424
 step  150  loss 0.0094
 step  300  loss 0.0022
-训练耗时 2.3s
+训练耗时 2.7s
 ```
 
 常用开关：
@@ -76,13 +76,18 @@ step  300  loss 0.0022
 5. **GQA 分组映射**：同组查询头共享同一份 K/V，且缓存中 KV 头数确实更少；
 6. **RoPE 相对性质**：注意力分数只依赖相对位置差，整体平移后不变；
 7. **Dropout**：推理态确定性，训练态受随机丢弃影响。
+8. **正弦位置编码的位置对齐**：不启用 RoPE 而启用 KV Cache 时，增量解码与一次性前向的 logits 仍需一致（位置编码必须按绝对下标取行）。
 
 ## 实现要点（踩坑记录）
 
 * **因果掩码的方向**：掩码矩阵必须满足 `query_pos < key_pos` 才是 “未来位置”。
   写反成 `>=` 会让模型看到未来，训练 loss 依然会下降，但生成结果完全错乱。
 * **KV Cache 下的位置偏移**：启用缓存后，查询位置不再是 `0..n-1`，而是
-  `total_kv - n .. total_kv - 1`；因果掩码与 RoPE 的位置下标都必须用这个偏移量。
+  `total_kv - n .. total_kv - 1`；因果掩码、RoPE 与正弦位置编码的下标都必须用这个偏移量。
+* **正弦位置编码不能按序号取行**：`_sinusoidal_pe(n, ...)` 返回的是编码表的前 `n` 行，
+  增量解码时 `n` 只是本次新增的 token 数，若直接取前 `n` 行就等于每次都加第 0 位的编码；
+  必须改用 `positions` 索引编码表。这一点在启用 RoPE 时不会暴露——RoPE 的位置下标
+  本来就是对的。
 * **GQA 的广播方向**：应把 KV 头 `repeat_interleave` 到查询头（查询头 `i` 使用
   KV 头 `i // (h/h_kv)`），而不是把查询头求和——后者等价于 MQA，语义不同。
 * **RoPE 的旋转配对**：必须对 `(2i, 2i+1)` 成对旋转；若对已旋转的张量再次施加
