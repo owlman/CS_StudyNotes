@@ -1072,7 +1072,7 @@ uv sync
 uv run pytest -v
 ```
 
-预期结果是 6 个测试文件、共 25 个测试用例（2026-12 用 `uv run pytest --collect-only` 实收：`test_ambiguous_prompt.py` 6 例、`test_basic_call.py` 7 例、`test_knowledge_boundary.py` 4 例、`test_latency.py` 3 例、`test_nondeterminism.py` 3 例、`test_streaming.py` 2 例；笔记初稿记的 17 例是更早的版本），`pytest` 汇总行形如 `25 passed in xx.xxs`。这些用例断言的是回答的形态（非空、长度下限、关键词命中），不判断答得对不对 —— 被测模型的行为会随版本与采样设置漂移，把 “某次回答正好符合预期” 写成断言，换台机器就会变成红叉（`examples/llm_tests/README.md` 里记了一个用长度阈值误伤正确答案的实例）。整包跑完在本机实测 74~106 s（2026-12 多次运行的汇总行读数；冷启动、需要先装载模型时会明显更久），单个文件 `test_ambiguous_prompt.py` 约 23 s。若中途报错，应优先排查以下两点：
+预期结果是 6 个测试文件、共 25 个测试用例（2026-12 用 `uv run pytest --collect-only` 实收：`test_ambiguous_prompt.py` 6 例、`test_basic_call.py` 7 例、`test_knowledge_boundary.py` 4 例、`test_latency.py` 3 例、`test_nondeterminism.py` 3 例、`test_streaming.py` 2 例；笔记初稿记的 17 例是更早的版本），`pytest` 汇总行形如 `24 passed, 1 xfailed in xx.xxs`（那 1 例是模型给虚构概念编出了具体出处，属于已记录的已知行为，按设计记为 `xfail` 而不是失败，判定依据见 `test_ambiguous_prompt.py` 里的注释）。这些用例断言的是回答的形态（非空、长度下限、关键词命中），不判断答得对不对 —— 被测模型的行为会随版本与采样设置漂移，把 “某次回答正好符合预期” 写成断言，换台机器就会变成红叉（`examples/llm_tests/README.md` 里记了一个用长度阈值误伤正确答案的实例）。整包跑完在本机实测 74~106 s（2026-12 多次运行的汇总行读数；冷启动、需要先装载模型时会明显更久），单个文件 `test_ambiguous_prompt.py` 约 23 s。若中途报错，应优先排查以下两点：
 
 1. 本机 Ollama 是否已启动、且 `ollama list` 能看到模型（默认 `llama3.2:3b`，可用环境变量 `OLLAMA_MODEL` 覆盖）。
 2. 代理环境变量（`HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY`）是否干扰了本地回环请求（这正是本文 “局域网部署的一个坑” 一节讨论过的问题）。
