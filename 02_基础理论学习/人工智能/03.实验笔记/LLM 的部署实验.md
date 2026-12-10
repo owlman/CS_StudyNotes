@@ -1177,7 +1177,7 @@ ollama_test_NPU
 
 ### OpenVINO 侧：NPU 的两条硬约束
 
-另外，在正式动手编写测试脚本之前，我还查阅了 OpenVINO 官方文档，其中如下两条关于 NPU 的说明值得先提出来（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
+另外，在正式动手编写测试脚本之前，我们还查阅了 OpenVINO 官方文档，其中如下两条关于 NPU 的说明值得先提出来（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
 
 1. NPU 是随 Intel Core Ultra 一代引入的低功耗硬件单元，因此，**在执行实验之前需要系统已安装 NPU 驱动**（驱动版本要求与配置见 [OpenVINO Intel NPU 配置指南](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-npu.html)）；
 2. NPU 上的动态 shape 支持目前仍是 preview（实验性）特性，**只有 `Compiler-In-Plugin` 编译类型支持动态 shape**，`Compiler-In-Driver` 路径不支持；从 NPU40XX（Lunar Lake）平台起才提供该能力，并要求 Windows NPU 驱动的版本需在 32.0.100.4621 以上。
