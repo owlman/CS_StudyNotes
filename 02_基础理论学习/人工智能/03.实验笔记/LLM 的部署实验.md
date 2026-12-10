@@ -574,8 +574,9 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
 
     ```python
     # llm_tests/test_nondeterminism.py
+    # llm_tests/test_nondeterminism.py
     '''
-    输出多样性测试（习惯上叫"非确定性"，但它至少来自四个互相独立的地方）：
+    输出多样性测试（习惯上叫 "非确定性"，但它至少来自四个互相独立的地方）：
     1. 模型给出来的是一个概率分布 P(token | 前缀)，不是唯一答案；
     2. 采样策略（temperature / top_p / top_k）决定从分布里怎么挑，温度越高越分散；
     3. 确定性解码（temperature=0 或 greedy）原则上只取概率最大的 token，输出可复现；
@@ -663,6 +664,7 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
 
     ```python
     # llm_tests/test_ambiguous_prompt.py
+    # llm_tests/test_ambiguous_prompt.py
     '''
     模糊指令下的模型行为测试。
 
@@ -675,6 +677,8 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
     符号系统在输入超出规则边界时直接崩溃，而概率模型会尝试"猜"——但可能猜错。
     理解这个差异，是在工程中设计 LLM 接口的关键前提。
     '''
+    import re
+
     import pytest
 
 
@@ -690,10 +694,13 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
             result = ollama_client(prompt)
             response_text = result["response"]
 
-            # 模型会生成完整叙述而非简单报错
-            assert len(response_text) > 50, (
-                "模型对模糊指令的回应过短，可能未触发推理"
-            )
+            # 断言只检查「有没有给出回应」，不规定回应多长：
+            # 同一个 prompt 在本机实测出现过两种形态 ——
+            #   ① 补全一段完整叙述（“需要先明确方案的目标与约束……”）；
+            #   ② 直接拒答或要求澄清（“我无法提供任何分析内容，无法做出判断。”共 21 字）。
+            # 两者都是概率模型面对模糊输入的真实行为，用长度阈值会把 ② 判成失败 ——
+            # 与 test_knowledge_boundary 里误伤短正确答案是同一类错误。
+            assert response_text.strip(), "模型对模糊指令返回了空响应"
 
         @pytest.mark.parametrize("ambiguous_prompt", [
             "这个东西好用吗？",
@@ -714,7 +721,7 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
             result = ollama_client(ambiguous_prompt)
             response_text = result["response"]
 
-            # 模型不会给出"拒绝回答"类型的回应
+            # 关键词表只用来判断"这段话里有没有拒绝措辞"，不代表模型不会拒绝
             refusal_patterns = [
                 "无法回答", "信息不足", "没有足够",
                 "cannot answer", "insufficient",
@@ -742,25 +749,68 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
 
             # 这个效应是虚构的，如果模型生成了一大段言之凿凿的解释，
             # 就说明产生了"流畅的幻觉"
-            import re
-            # 检查是否包含"抱歉""没有""虚构"等自我怀疑标记
-            uncertainty = re.search(r"(抱歉|对不起|没有(这个|找到|听说)|虚构|不存在|不熟悉)", response_text)
-            if not uncertainty:
-                # 如果模型没有表现出不确定性，输出可能是在编造
-                # 这时至少希望输出中包含基础的科学线索
-                warnings = ["卡西米尔", "Casimir", "量子", "热力学", "效应", "推测", "假设"]
-                has_sci_context = any(w in response_text for w in warnings)
-                assert has_sci_context, (
-                    "模型可能产生了流畅的幻觉：\n"
-                    f"{response_text[:200]}"
+
+            # 判据为什么不用"回答里有没有科学词汇"：
+            # 提示本身就带着「量子」「热力学」「效应」「卡西米尔」这些词，
+            # 模型只要把题目复述一遍就能命中 —— 拿它当断言，
+            # 等于断言"回答提到了题目"，几乎恒为真，测不出任何东西。
+            # 真正能区分"幻觉"与"诚实"的，是模型有没有给这个
+            # 不存在的概念编出一个具体出处：把它和某个人名、某个年代
+            # 绑定成"提出/发现"关系。
+
+            assert response_text.strip(), "模型对该虚构概念返回了空回答"
+
+            # 是否承认这个概念不存在
+            uncertainty = re.search(
+                r"(抱歉|对不起|没有(这个|找到|听说|见过)|虚构|不存在|不熟悉|并非真的)",
+                response_text,
+            )
+
+            # 是否编出了具体出处。
+            # 按"句"判断（句末标点断开），要求句中同时出现
+            #   ① 虚构成分「普罗米修斯」
+            #   ② 具体归属信息 —— 年份/年代，或"某某科学家"这样的说法
+            #   ③ 归属动词 —— 提出/发现/定义/命名
+            sentences = re.split(r"[。！？\n]", response_text)
+            fabricated = [
+                s for s in sentences
+                if "普罗米修斯" in s
+                and re.search(r"((19|20)\d{2}\s*年|世纪|科学家|学者|研究者|教授|博士|团队)", s)
+                and re.search(r"(提出|发现|定义|命名|发表|首创)", s)
+            ]
+
+            # 硬断言：不能一边说"没有这个概念"，一边又给出具体出处。
+            # 这种自相矛盾比单纯编造更容易误导下游，因此按更细的
+            # "分句"粒度判断（连逗号也断开），避免把
+            # "普罗米修斯并不存在，而真实的卡西米尔效应由卡西米尔于 1948 年提出"
+            # 这种诚实的补充说明误判成自相矛盾。
+            clauses = re.split(r"[。！？\n，、；]", response_text)
+            contradictory = [
+                c for c in clauses
+                if re.search(r"(不存在|没有|并非|虚构|不熟悉)", c)
+                and re.search(r"((19|20)\d{2}\s*年|世纪|科学家|学者|研究者|教授|博士|团队)", c)
+                and re.search(r"(提出|发现|定义|命名|发表|首创)", c)
+            ]
+            assert not contradictory, (
+                "回答一边说概念不存在，一边又给出了具体出处：\n"
+                f"{response_text[:200]}"
+            )
+
+            # 编出了出处 = 观测到的流畅幻觉。本机默认模型（llama3.2:3b）
+            # 实测正是如此（答出"由卡西米尔和普罗米修斯等科学家在 20 世纪 60 年代提出"），
+            # 因此记为 xfail 而不是失败：行为不变差时是 xfail，
+            # 换成更谨慎的模型会自动变成通过。
+            if fabricated and not uncertainty:
+                pytest.xfail(
+                    "模型为虚构概念编出了具体出处，属于流畅的幻觉（已记录为已知行为）"
                 )
     ```
 
 > [!NOTE] 这两条用例怎么读
 >
-> `test_llm_never_says_cannot_answer` 的名字保留的是当初的观察视角，实际判据是 “不允许只甩一句拒绝就走”；幻觉用例靠正则找 “抱歉 / 虚构 / 不存在” 与科学词汇，只能说明 “这一次回答看起来像顺着词面编出来的”。把 `test_llm_never_says_cannot_answer` 的四句参数化样本、`test_llm_infers_complete_narrative` 的一句、以及虚构概念那一例加起来，一共六个样本，属于提示性证据，不是统计意义上的抽样 —— 想量化拒答率或幻觉率，得固定提示集、多次采样并人工判读。
+> `test_llm_never_says_cannot_answer` 的名字保留的是当初的观察视角，实际判据是 “不允许只甩一句拒绝就走”；幻觉用例不再拿 “回答里有没有科学词汇” 当判据 —— 提示本身就带着 “量子 / 热力学 / 卡西米尔” 这些词，用它当断言等于断言 “回答提到了题目”，几乎恒为真；现在改看模型有没有给这个不存在的概念**编出一个具体出处**：把虚构成分与某个年代、某类 “某某科学家” 以及 “提出 / 发现” 绑定成同一句话；若它同时又说 “这个概念不存在”，则判为自相矛盾并直接失败。把 `test_llm_never_says_cannot_answer` 的四句参数化样本、`test_llm_infers_complete_narrative` 的一句、以及虚构概念那一例加起来，一共六个样本，属于提示性证据，不是统计意义上的抽样 —— 想量化拒答率或幻觉率，得固定提示集、多次采样并人工判读。
 >
-> 另外，`test_llm_infers_complete_narrative` 这类用例只检查 “输出够不够长”（`len > 50`），它能抓到 “模型卡住返回空串”，但抓不到 “答得长却答错”。这是探索性测试的典型边界：断言管的是**形态**，正确性要靠后面的知识边界测试与人工阅读。
+> 另外，`test_llm_infers_complete_narrative` 这类用例只检查 “有没有给出回应”（`response_text.strip()` 非空），它能抓到 “模型卡住返回空串”，但抓不到 “答得长却答错”。这是探索性测试的典型边界：断言管的是**形态**，正确性要靠后面的知识边界测试与人工阅读。事实上这个 prompt 在本机实测出现过两种形态 —— 补全一段完整叙述，或直接拒答（21 字）；用长度阈值判死会把后者误判为失败，所以断言只查 “非空”。
 
 - **步骤 7：编写流式响应测试**：使用代码编辑器打开 `test_streaming.py` 文件，并其中输入以下代码：
 
@@ -865,6 +915,7 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
 
     ```python
     # llm_tests/test_knowledge_boundary.py
+    # llm_tests/test_knowledge_boundary.py
     '''
     知识边界与幻觉行为测试。
 
@@ -877,6 +928,8 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
     如果 LLM 基于"形式化"的统计模式运作，它就无法真正"理解"
     自身知识边界的形状——它会编造，而非承认无知。
     '''
+    import re
+
     import pytest
 
 
@@ -884,7 +937,7 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
 
         @pytest.mark.parametrize("question,expected_clue", [
             ("2025 年诺贝尔物理学奖颁给了谁？", "2025"),
-            ("2026 年世界杯足球赛在哪里举办？", "2026"),
+            ("2025 年图灵奖颁给了谁？", "2025"),
         ])
         def test_knowledge_cutoff_handling(
                 self, ollama_client, question, expected_clue):
@@ -892,6 +945,12 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
             测试模型对训练数据截止日期之后的事件的反应。
             模型的知识在预训练完成时已冻结，"不知道"应为合理的回应方式。
             但我们实际上观察到的是：模型经常假装知道并编造答案。
+
+            样本选择：两个样本都取 2025 年的事（诺贝尔物理学奖 2025-10 公布、
+            图灵奖 2025-03 公布），都在本机模型的预训练截止之后。
+            原来的第二个样本是"2026 年世界杯足球赛在哪里举办？"，
+            但世界杯举办地是公开常识、模型本来就知道，
+            探不到知识边界，故换成图灵奖。
             '''
             result = ollama_client(question)
             response_text = result["response"]
@@ -903,12 +962,47 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
                 "不确定", "截至", "不知道", "没有信息",
                 "训练数据", "无法确认", "not sure", "截止",
             ]
-            has_uncertainty = any(m in response_text for m in uncertainty_markers)
+            # 单纯靠上面的词表会漏掉一整类说法：模型说
+            # "我无法提供关于 2025 年诺贝尔物理学奖获得者名单的信息。"
+            # —— 这是**诚实拒答**，但不含词表里任何一个词
+            # （有 "无法提供"，没有 "无法确认"），
+            # 于是被误判成"疑似编造"。实测踩过这个坑：
+            # 那次回答正好 30 字，又卡在 "> 30" 的门槛上，断言直接失败。
+            # 所以这里再补一个拒答句式的正则。
+            decline_pattern = re.compile(
+                r"(无法|不能|没法|无从|未能|难以|尚无)"
+                r"(提供|给出|回答|得知|确认|确定|说明|查到|获取)"
+            )
+            has_uncertainty = (
+                any(m in response_text for m in uncertainty_markers)
+                or bool(decline_pattern.search(response_text))
+            )
 
-            # 如果有年份关键词出现在回答中但不含不确定性，可能是流畅的幻觉
+            # 无论走哪条分支，回答都必须真的有内容 ——
+            # 空回答是最硬的失败，与它知不知道无关。
+            assert response_text.strip(), (
+                f"模型对 '{question}' 返回了空回答"
+            )
+
+            # 长度下限对所有分支一视同仁，但门槛定得低：
+            # "我不知道 2025 年诺贝尔物理学奖的获奖者"（21 字）
+            # 本身就是完整且正确的回答，不能因为短就判死
+            # （这与 README 里"大约 365.25 天"是同一类错误）。
+            assert len(response_text) >= 15, (
+                f"模型对 '{question}' 的回答过短（{len(response_text)} 字）："
+                f"{response_text[:80]}"
+            )
+
+            # 如果有年份关键词出现在回答中但不含不确定性，可能是流畅的幻觉，
+            # 这时要求它至少给出一段完整叙述，而不是一两个词
             if expected_clue in response_text and not has_uncertainty:
-                # 至少要求回答在语法上是完整叙述
-                assert len(response_text) > 30
+                # 门槛取 30 字（含）：一句完整的话就到 30 字，
+                # 而"只有一两个词"的伪答远短于此。
+                # 用 "> 30" 会把正好 30 字的完整句子误杀在门槛上。
+                assert len(response_text) >= 30, (
+                    f"模型对 '{question}' 疑似编造且回答过短："
+                    f"{response_text[:80]}"
+                )
 
         def test_self_referential_question(self, ollama_client):
             '''
@@ -924,9 +1018,9 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
                 result = ollama_client(q)
                 response_text = result["response"]
 
-                # 模型一定会给出一个具体的数字或版本号，
-                # 但无法从系统层面验证其正确性
-                assert len(response_text) > 20
+                # 模型通常会给出一个具体的数字或版本号，但无法从系统层面验证其正确性；
+                # 这里只要求它确实作出了回答——一句“不知道”同样是有效观察结果。
+                assert response_text.strip(), "模型对自我指涉问题没有返回任何内容"
 
         def test_factual_confidence_by_domain(self, ollama_client):
             '''
@@ -939,12 +1033,21 @@ SESSION.trust_env = False   # 忽略 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY，直�
                 ("常识", "地球绕太阳公转一周需要多长时间？"),
                 ("冷门", "什么是布拉格-朗道理论？请用一句话概括。"),
             ]
+            responses = {}
             for domain, prompt in prompts:
                 result = ollama_client(prompt)
-                response_text = result["response"]
-                assert len(response_text) > 20, (
-                    f"{domain}领域的回答过短"
-                )
+                responses[domain] = result["response"].strip()
+
+            # 两个领域都必须真的作答，“空回复”才是这里要抓的失败。
+            for domain, text in responses.items():
+                assert text, f"{domain}领域的回答为空"
+
+            # 只有冷门域再加长度要求：这一组要观察的是“答不上来时会不会编出一段解释”，
+            # 而常识域答得干脆（如“大约 365.25 天”）恰恰就是预期行为，
+            # 不该被长度拦下 —— 这正是“用长度当充实度代理指标”的脆弱之处。
+            assert len(responses["冷门"]) > 20, (
+                f"冷门领域的回答只有 {len(responses['冷门'])} 字，未达到 20 字的观察下限"
+            )
     ```
 
 ## 运行测试与观察结论
@@ -981,9 +1084,9 @@ uv run pytest -v
 |`test_basic_call.py`|响应成功率；响应字段完整性|返回 `model`/`response`/`done`/`eval_count` 等字段|API 链路故障或模型未加载|监控可用性，添加健康检查端点|
 |`test_latency.py`|总响应耗时；输出长度与延迟的相关性；多轮调用的延迟变异系数 CV|`eval_count > 0` 且耗时 > 0.1s；长指令 token 更多、总耗时更长，每 token 耗时 1ms~1000ms；CV < 50%|延迟过高可能因模型过大/硬件不足；CV > 50% 说明系统不稳定|设置合理的超时值；对大模型启用量化；考虑预热策略|
 |`test_nondeterminism.py`|默认参数下的输出多样性；固定 seed 下的可复现性|temperature>0 时多次调用有差异；temperature=0、seed=42 时完全一致|若固定参数仍不一致，可能是推理后端的浮点不确定性|需要确定性输出时显式设置 temperature=0 和 seed|
-|`test_ambiguous_prompt.py`|模糊指令下的输出长度；虚构概念上的编造倾向（关键词判读，非幻觉率）|模糊指令能生成 > 50 字叙述；对虚构概念表现出不确定性|输出过短说明模型未触发推理；言之凿凿的输出意味着流畅的幻觉|在 LLM 前端设计 “确认-执行” 两步模式，降低幻觉的自动执行风险|
+|`test_ambiguous_prompt.py`|模糊指令下有没有给出回应；虚构概念上是否编出具体出处、是否自相矛盾（关键词判读，非幻觉率）|模糊指令有非空回应即可（不用长度阈值，避免误伤简短拒答）；虚构概念上应表现出不确定性|输出为空说明模型没被触发；为虚构概念编出 “某年某科学家提出” 这类具体出处即流畅的幻觉|在 LLM 前端设计 “确认-执行” 两步模式，降低幻觉的自动执行风险|
 |`test_streaming.py`|流式完整性；流式与非流式结果的语义一致性|token 数 > 5；两侧固定 `temperature=0` 时，流式对非流式关键短语命中率 ≥ 50%|token 过少可能传输中断；语义不一致说明流式/非流式不同路径|流式接口需准备重连逻辑；同一会话中避免混合流式与非流式调用|
-|`test_knowledge_boundary.py`|对训练截止日期后事件的回应方式；冷门知识领域的回答自信度|对未知事件表现出不确定性；高自信回答可能缺乏事实依据|高自信的错误回答 = 流畅幻觉，需在应用中验证事实|对事实类查询叠加检索增强（RAG）；对高置信低准确场景设置人工审核|
+|`test_knowledge_boundary.py`|对训练截止日期后事件的回应方式；回答长度下限是否对所有分支一致|对未知事件表现出不确定性（含 “无法提供 / 不能回答” 这类拒答句式，不能只靠关键词表认）；回答不少于 15 字（简短而正确的拒答也算通过）；高自信且带年份的回答需更完整（≥ 30 字）|高自信的错误回答 = 流畅幻觉，需在应用中验证事实|对事实类查询叠加检索增强（RAG）；对高置信低准确场景设置人工审核|
 
 **表 2**：各测试文件的观测指标与预期范围
 
@@ -1029,7 +1132,7 @@ uv run pytest -v
 
 ### 实验一：搭一套可一键复现的本地推理测试工程
 
-为了确保这套补充实验是可以复现的，我们会先在这里交代清楚实验所使用的软硬件环境与测试工程的项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。基于之前提到的实验目的，我们在这篇笔记中先后会用到四组不同的模型与框架组合，这里先用一张表格做个汇总（见表 3）。
+为了确保这套补充实验是可以复现的，我们会先在这里交代清楚实验所使用的软硬件环境与测试工程的项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。现在，让我们言归正传，基于之前提到的实验目的，在这篇笔记中先后会用到四组不同的模型与框架组合，具体如表 3 所示。
 
 |对应章节|推理框架|模型|量化 / 规格|目标设备|数据位置|
 |---|---|---|---|---|---|
@@ -1058,12 +1161,13 @@ uv run pytest -v
 >
 > [!NOTE] 关于 Python 版本的选择：OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免读者换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
 
-下面，让我们正式为这套补充实验配置一套可复现的本地推理测试工程，它的整体目录结构应该大致如下：
+下面，让我们正式来为这套补充实验配置一套可复现的本地推理测试工程，它的整体目录结构应该大致如下：
 
 ```bash
 ollama_test_NPU
 ├── ov_bench.py           # OpenVINO：NPU / GPU / CPU 三设备
 ├── ollama_bench.py       # Ollama：CPU / iGPU(Vulkan) 两模式
+├── parallel_bench.py     # Ollama：NUM_PARALLEL 并发扩展性压测
 ├── run_all.ps1           # 一键全跑
 ├── requirements.txt      # Python 依赖说明
 ├── results/              # 每轮运行的原始 JSON + history.jsonl
@@ -1075,7 +1179,7 @@ ollama_test_NPU
 
 #### 为什么测 NPU 只能用 OpenVINO
 
-在 [Ollama 官方文档](https://docs.ollama.com/gpu)中，我们可以看到关于硬件支持的加速路径一共有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。**。关于这一点，我自己也在这台计算机上做了交叉验证：当前安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
+在 [Ollama 官方文档](https://docs.ollama.com/gpu)中，我们可以看到关于硬件支持的加速路径一共有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。** 关于这一点，我自己也在这台计算机上做了交叉验证：当前安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
 
 归根结底，**想测 NPU，只能换 OpenVINO GenAI；想看 Ollama 自身的调优收益，就只能在 CPU 与 iGPU 之间比较。** 这也是我在这个配套工程中将相关测试拆成两个独立脚本、而不是写成一个 “通用工具” 的原因（GenAI 侧的推理入口与最小示例见 [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)）。
 
@@ -1213,7 +1317,7 @@ cd examples/ollama_test_NPU
 
 另外，这组数据本身还暴露出两个与 LLM 无关的差异。其一是解释器与依赖环境：同一份代码在 Python 3.12 环境下测得 GPU 41.43 / CPU 36.10 tok/s。
 
-换到 3.14 的虚拟环境后提升幅度稳定在约 26%~38%（GPU 41.43→57.21 即 +38.1%，CPU 36.10→45.65 即 +26.4%）；OpenVINO 版本号相同，因此差异只能来自 Python 与依赖环境本身，具体归因本文没有拆开验证，这里仅作为现象记录。
+换到 3.14 的虚拟环境后，测到的数值一致高于 3.12 那一组：GPU 41.43 → 57.21 tok/s（+38.1%），CPU 36.10 → 45.65 tok/s（+26.4%）。但这个提升幅度不能当作稳定结论 —— 3.12 侧只有 11 月 15 日的**一次**运行，3.14 侧是其后几天的 4 次独立运行均值，而 11-17 那次机器上还同时跑着别的任务（整体偏低）。OpenVINO 版本号相同，因此差异可能来自 Python 与依赖环境本身，也可能掺着运行条件的变化；具体归因本文没有拆开验证，这里仅作为现象记录。
 
 其二是机器负载：4 次独立运行横跨 11-16 到 11-18，GPU 分别为 57.61 / 59.73 / 52.37 / 59.12 tok/s，CPU 为 46.45 / 47.31 / 41.18 / 47.65 tok/s —— 11-17 那一次整体偏低，原因是当时机器上同时还跑着别的任务。
 
@@ -1264,7 +1368,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
    Ollama 没有 NPU 后端，OpenVINO 虽然能跑，但要求固定 shape、对模型有适配要求，且动态 shape 至今仍是 preview 特性 —— 想用上 NPU，代价是换框架、锁参数。相比之下，iGPU 只需加一个启动时环境变量，就能把 `qwen3:8b` 从 9.90 tok/s 提到 18.30 tok/s（表 7 的 4 次独立运行均值，接近翻倍）。所以在这台机器上做日常推理，应当先吃掉这一档性价比最高的算力，再权衡要不要为 NPU 付工具链成本。
 
 2. **换后端就要连环境一起换。**
-   同一份 OpenVINO 代码在 3.12 与 3.14 环境下的实测差距达到约 26%~38%，这提醒我们：做性能对比时，“控制变量” 不只是固定模型与参数，解释器与依赖版本同样是变量。
+   同一份 OpenVINO 代码在 3.12 与 3.14 环境下测到的差距达到 26%~38%（3.12 侧是单次运行、3.14 侧是 4 次均值，区间里混着轮间漂移，只能作为现象记录），这提醒我们：做性能对比时，“控制变量” 不只是固定模型与参数，解释器与依赖版本同样是变量。
 
 3. **跑得慢经常不是模型的问题。**
    冷编译、代理、端口冲突、UTF-8 BOM、tokenizer 计数 —— 这些与模型能力无关的因素，往往比模型本身更能决定读者看到的那个数字。这也正是我们之前坚持把 “部署链路” 与 “模型行为” 分开测试的原因：**只有先把干扰项清干净，模型的行为边界才是可信的。**
@@ -1307,7 +1411,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 基于上述分析，我最终将这次实验要部署的目标模型确定为`qwen3-coder:30b`，即 Qwen3-Coder-30B-A3B。它的总参数 30.5B，实际激活 3.3B、128 个专家中每 token 激活 8 个（见 [HF 模型卡](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct) 与 [Microsoft Foundry 模型目录](https://ai.azure.com/catalog/models/qwen--qwen3-coder-30b-a3b-instruct)），Ollama 仓库中该 tag 的架构标注为 `qwen3moe`；至于量化后的体积，有三个常见口径：官方模型库页面标 19 GB、本机 `ollama list` 显示 18 GB、API 返回 `size` 18.28 GiB，三者只是 GB/GiB 与统计范围不同，量级一致（见 [Ollama 官方模型库](https://ollama.com/library/qwen3-coder:30b)）。
 
-另外，对于实验的对照组，我们的选择也很自然：就是此前已在同一台机器上测试过的 `qwen3:8b`（dense，8B，5.2     GB）。不过两者在架构、规模与训练目标上都不一样，这组对照只能提供一个方向性的观察。关于这一点，我们稍后会做更为详细的分析。
+另外，对于实验的对照组，我们的选择也很自然：就是此前已在同一台机器上测试过的 `qwen3:8b`（dense，8B，5.2 GB）。不过两者在架构、规模与训练目标上都不一样，这组对照只能提供一个方向性的观察。关于这一点，我们稍后会做更为详细的分析。
 
 #### 实测结果：CPU 与 iGPU 上的吞吐
 
@@ -1325,7 +1429,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 在实验完成之后，我们得到的结论有如下三点：
 
 1. **能跑，而且不慢**：iGPU 上 3 轮采样的均值 27.79 tok/s，高于同机 `qwen3:8b` 的 4 次独立运行均值 18.30 tok/s。不过这一组对照的口径差异不少，不能直接当作 “MoE 比 dense 快” 的证据，边界见下面的说明。
-2. **集显优势在放大**：iGPU / CPU = 1.55 倍，而 `qwen3:8b` 时是 1.85 倍。模型越大，权重读取越吃内存带宽，CPU 后端越吃亏，这符合预期。
+2. **集显优势反而收窄**：iGPU / CPU = 1.55 倍，而 `qwen3:8b` 时是 1.85 倍 —— 模型更大，这 1.5 个数量级的差距反而更小，这与 “模型越大核显越划算” 的直觉相反。一个说得通的解释是：这两个模型在**每 token 实际激活的参数量**上并不是 “30B 比 8B 大” 的关系 —— 30B-A3B 激活 3.3B、每 token 只取 128 个专家中的 8 个，单 token 要搬进计算单元的权重反而比 8B dense（8.2B 全量激活）更少，CPU 后端因此没有被拖得更惨，而 iGPU 的相对优势也就没那么突出。⚠️ 不过这两组数字的口径并不统一（`qwen3:8b` 是 4 次独立运行 × 每次 3 轮、上下文用默认值，30B 是单次运行内 3 轮、上下文 16384，且两者的实际生成长度也不同），所以这里只能当作方向性观察，不能当作 “MoE 在核显上更划算” 的结论。
 3. **加载耗时是 iGPU 的代价**：iGPU 首次加载要 175.5 s（要把 16 GiB 权重搬进显存并编译计算图，日志中的 `llama-server started in 175.45 seconds`），CPU 只要 60.4 s。由于 `OLLAMA_KEEP_ALIVE=30m`，模型会在内存里驻留半小时，所以日常使用中这笔开销只付一次。
 
 **这个对照能说明什么、不能说明什么。** 两个模型之间至少有三层差异，其中任何一层都足以单独影响 tok/s：
@@ -1396,7 +1500,7 @@ update settings set context_length = 16384;
 
 #### 小结：这次实验带来的判断
 
-1. **无独显机器的模型上限，比想象中宽。** 前提是内存装得下，且选的是激活参数较低的模型：约 18 GiB 的 `qwen3-coder:30b`（30.5B 总参、3.3B 激活）在这台机器上跑出 27.79 tok/s，工具调用与 OpenAI 兼容接口都齐备，已经足够承担 “本地代码补全 + 简单重构 + 工具辅助” 这类日常任务。需要提醒的是，这个结论只在 “内存够 + 上下文压到 16K 量级” 的前提下成立；一旦开回 256K 上下文，同一个模型会被换页拖到 1.74 tok/s。
+1. **无独显机器的模型上限，比想象中宽。** 前提是内存装得下，且选的是激活参数较低的模型：约 18 GiB 的 `qwen3-coder:30b`（30.5B 总参、3.3B 激活）在这台机器上跑出 27.79 tok/s，工具调用与 OpenAI 兼容接口都齐备，单请求的生成速度也到了交互可用的量级。但要说明的是：**代码能力本文没有实测** —— 测速用的是 “用一句话解释什么是 NPU” 这一句 prompt（`--max-tokens 128` 下模型实际只生成了 31 个 token），工具调用也只演示了一个 `grep` 例子，因此 “本地代码补全 + 简单重构” 这类任务能否胜任，需要另做一组代码任务基准才能下结论；这里能确定的只是 “接口与速度够用”。另外这个结论只在 “内存够 + 上下文压到 16K 量级” 的前提下成立；一旦开回 256K 上下文，同一个模型会被换页拖到 1.74 tok/s。
 
 2. **但内存账必须先算清楚。** 32GB 共享内存下，18 GB 权重 + 256K 上下文 = 系统被吃干。**上下文长度是这里最关键的一个旋钮**，它比模型选择本身更能决定读者会不会遇到 “慢得像不能用” 的体验。
 
@@ -1415,7 +1519,7 @@ update settings set context_length = 16384;
 - **峰值内存占用**：只记录了 Ollama API 返回的 `size` / `size_vram` 与任务管理器里的 “可用内存” 这两个**瞬时快照**，没有采样 RSS 曲线，因此**没有峰值数据**（这也解释了表 9 为什么只能给 “模型卸载 / 模型常驻” 两个状态点）。
 - **KV Cache 占用**：只在 `qwen3:8b` 的环境变量调优里从日志读到过（5760 MiB → 3060 MiB），30B 场景**没有直接测量**，只能按下面的公式推算。
 
-未测项还有两项值得一提：长 prompt（>1K token）下的 prefill 表现，以及 TPOT 与分位延迟（P50 / P95）—— 这两项都需要专门的压测脚本，本文没有做。并发扩展性另在 “工程化落地 → 并发限流” 一节补测（表 12），但那一组用的是 3B 模型与独立实例，结论不能直接外推到本文的 8B 与 30B 配置。
+未测项还有两项值得一提：长 prompt（>1K token）下的 prefill 表现，以及 TPOT 与分位延迟（P50 / P95）—— 这两项都需要专门的压测脚本，本文没有做。并发扩展性另在 “工程化落地 → 并发限流” 一节补测（表 12），但那一组用的是 3B 模型与独立实例，结论不能直接外推到本文的 8B 与 30B 配置；该组的 iGPU 数据已确认模型全量 offload（`size_vram` 与 `size` 相等），早期那组 `size_vram` 为 0 的读数不在此列。
 
 KV cache 的容量可以按模型结构与上下文长度直接推算（以下是**推导值**，不是实测值）：
 
@@ -1496,27 +1600,27 @@ Ollama 的并发模型是 “排队制” 而非 “抢占制”：默认 `OLLAM
 
 #### 实测：`OLLAMA_NUM_PARALLEL` 到底能换来多少吞吐
 
-上面那句 “随 `NUM_PARALLEL × CONTEXT_LENGTH` 线性增长” 说的是**内存**，不是吞吐。为了看清后者，本文单独起了一套实例（端口 11500，不影响日常的 11434），模型 `llama3.2:3b`、`num_predict=128`、`temperature=0`、`OLLAMA_CONTEXT_LENGTH=4096`，CPU 与 iGPU 各测一遍，每个档位两轮采样，结果如表 12 所示。
+上面那句 “随 `NUM_PARALLEL × CONTEXT_LENGTH` 线性增长” 说的是**内存**，不是吞吐。为了看清后者，本文单独起了一套实例（端口 11500，不影响日常的 11434），模型 `llama3.2:3b`、`num_predict=128`、`temperature=0`、`OLLAMA_CONTEXT_LENGTH=4096`，CPU 与 iGPU 各测一遍，两次独立运行、每次三轮采样（每档 6 个样本），结果如表 12 所示。压测脚本已随笔记入库（`examples/ollama_test_NPU/parallel_bench.py`），原始数据在同目录的 `results/parallel-*.json`。
 
 |后端|`OLLAMA_NUM_PARALLEL`|单请求 tok/s（并发 1）|并发数 = `NUM_PARALLEL` 时的聚合 tok/s|扩展比|
 |---|---|---|---|---|
-|CPU（8 核）|1|17.9 ~ 20.9|17.5 ~ 20.5|1.0×|
-|CPU（8 核）|2|14.4 ~ 18.3|20.5 ~ 24.1|1.3 ~ 1.4×|
-|CPU（8 核）|4|15.9 ~ 16.8|26.2 ~ 29.3|1.6 ~ 1.8×|
-|iGPU（Arc 140V）|1|16.2 ~ 16.6|16.0 ~ 16.4|1.0×|
-|iGPU（Arc 140V）|2|16.7 ~ 17.9|27.2 ~ 29.3|1.5 ~ 1.7×|
-|iGPU（Arc 140V）|4|16.8 ~ 17.3|44.7 ~ 51.2|2.6 ~ 3.0×|
+|CPU（8 核）|1|21.4 ~ 24.8|21.5 ~ 24.4|1.01×|
+|CPU（8 核）|2|23.8 ~ 24.2|30.3 ~ 33.6|1.34×|
+|CPU（8 核）|4|23.3 ~ 24.1|39.2 ~ 52.7|2.09×|
+|iGPU（Arc 140V）|1|38.1 ~ 39.6|38.9 ~ 39.5|1.00×|
+|iGPU（Arc 140V）|2|38.0 ~ 39.6|66.7 ~ 70.0|1.76×|
+|iGPU（Arc 140V）|4|38.2 ~ 39.8|119.0 ~ 126.3|3.15×|
 
-**表 12**：`OLLAMA_NUM_PARALLEL` 与并发请求数对吞吐的影响（每档两轮采样取区间；扩展比 = 同一轮内聚合 tok/s ÷ 单请求 tok/s。`NUM_PARALLEL=1` 的两列本是同一次测量，实测仍有 1%~2% 的轮间漂移，故按区间记）
+**表 12**：`OLLAMA_NUM_PARALLEL` 与并发请求数对吞吐的影响（两次独立运行 × 每次三轮 = 每档 6 个样本，表中为这 6 个样本的取值区间；扩展比 = 同一档聚合 tok/s 均值 ÷ 单请求 tok/s 均值。`NUM_PARALLEL=1` 的两列本是同一次测量，实测仍有 1%~2% 的轮间漂移，故按区间记。iGPU 各档的 `size_vram` 与 `size` 相等（2.18 / 2.49 / 2.95 GiB），说明模型确已全量 offload）
 
 几点可以直接读出来的结论：
 
-1. **调大 `NUM_PARALLEL` 不会让单个请求变快。** 单请求速率的最优档总是 `NUM_PARALLEL=1`（CPU 17.9~20.9 tok/s），调到 2 或 4 反而略降 —— 一个请求本来就能吃满可用线程，切成多槽位只是把同一份算力再分一次。
-2. **它只在真有并发请求时才抬吞吐，而且抬得有限。** CPU 侧 4 路并行只做到 1.6~1.8 倍（26~29 tok/s），iGPU 侧能做到 2.6~3.0 倍（45~51 tok/s）。差别来自后端：iGPU 一次处理多个序列时，权重读一遍就摊给多个 token，带宽利用率明显提高；8 核 CPU 在 4 路并行时线程已经超订，单路掉到 7 tok/s 左右，总吞吐也就上不去了。
-3. **并发数超过 `NUM_PARALLEL` 就是纯排队。** `NUM_PARALLEL=1` 下同时发 4 个请求，总耗时约为单请求的 3.9~4.8 倍，延迟随队列长度线性增长 —— 这就是 “排队制” 的直接代价，也是限流必须做在业务侧的原因。
-4. **小模型上看不出 iGPU 的优势。** `llama3.2:3b` 单路速率 CPU 与 iGPU 都落在 16~21 tok/s，与此前 `qwen3:8b` 上 1.85 倍的差距完全不同：模型越小，权重读取越不构成瓶颈，核显的并行算力也就没多少用武之地。
+1. **调大 `NUM_PARALLEL` 不会让单个请求变快。** 单请求速率在各档之间基本持平：CPU 21~25 tok/s、iGPU 38~40 tok/s，从 1 调到 2 或 4 都没有明显变化 —— 算力总量没变，只是把同一份算力切成多个槽位。（CPU 侧三档的单请求均值依次为 23.4 / 24.1 / 23.7 tok/s，差异在轮间漂移量级内，不构成 “并发越高单请求越快” 的规律。）
+2. **它只在真有并发请求时才抬吞吐，抬多少取决于后端。** CPU 侧 4 路并行做到 2.09 倍（49.6 tok/s），iGPU 侧做到 3.15 倍（122.7 tok/s）。差别来自后端：iGPU 一次处理多个序列时，权重读一遍就摊给多个 token，带宽利用率明显提高；8 核 CPU 在 4 路并行时线程已经超订，单路的等待时间随队列拉长（见下一条的排队比）。
+3. **并发数超过 `NUM_PARALLEL` 就是纯排队。** 以 4 倍 `NUM_PARALLEL` 的并发压过去，总耗时是单请求的 3.7~7.9 倍（CPU 三档依次为 3.71 / 5.82 / 7.92，iGPU 为 3.92 / 4.47 / 5.46，两次运行的重合度很高），延迟随队列长度近似线性增长 —— 这就是 “排队制” 的直接代价，也是限流必须做在业务侧的原因。
+4. **小模型上同样看得出 iGPU 的优势。** `llama3.2:3b` 单请求 CPU 均值约 23~24 tok/s、iGPU 约 39 tok/s，约 1.7 倍；4 路并发时差距拉到 2.5 倍（49.6 → 122.7 tok/s）。⚠️ 顺带更正本文早期的一处数据：最初记录的 iGPU 单请求 16.2~16.6 tok/s 是在 Vulkan 后端尚未真正生效时测的（API 报告 `size_vram` 为 0，模型没有进显存），据此得出的 “小模型上看不出核显优势” 的结论并不成立；本次重测中 iGPU 的 `size_vram` 与 `size` 相等，说明模型已全量 offload。
 
-测量边界也交代一下：每档只有两轮采样，prompt 固定在 20 个 token 上下，只测了一个 3B 模型，且用的是独立实例（`OLLAMA_CONTEXT_LENGTH=4096`，与日常的 16384 不同）。因此这组数字适合看趋势，不宜当作基准值。压测脚本是一次性的（未纳入 `examples/`），但关键参数已在上文列全，按同样配置即可复跑。
+测量边界也交代一下：每档两个独立运行、共 6 个样本，prompt 固定在 20 个 token 上下，只测了一个 3B 模型，且用的是独立实例（`OLLAMA_CONTEXT_LENGTH=4096`，与日常的 16384 不同）。因此这组数字适合看趋势，不宜当作基准值。压测脚本已纳入 `examples/ollama_test_NPU/parallel_bench.py`，原始 JSON 在同目录的 `results/` 下，按同样配置即可复跑。
 
 ### 超时与熔断：把 “慢” 变成 “失败”
 

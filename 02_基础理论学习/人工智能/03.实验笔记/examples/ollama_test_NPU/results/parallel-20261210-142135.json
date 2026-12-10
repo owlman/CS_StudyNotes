@@ -1,0 +1,148 @@
+{
+  "timestamp": "2026-12-10T14:19:06",
+  "engine": "ollama",
+  "script": "parallel_bench.py",
+  "model": "llama3.2:3b",
+  "max_tokens": 128,
+  "prompt": "用一句话解释什么是 NPU（神经网络处理单元）。",
+  "context_length": 4096,
+  "results": [
+    {
+      "mode": "cpu",
+      "label": "CPU（纯 CPU 后端）",
+      "num_parallel": 2,
+      "context_length": 4096,
+      "on_gpu": false,
+      "size_gib": 2.5,
+      "size_vram_gib": 0.0,
+      "single_decode_tok_per_s": [
+        15.65,
+        15.5
+      ],
+      "single_avg_tok_per_s": 15.58,
+      "aggregate_tok_per_s": [
+        14.8,
+        29.04
+      ],
+      "aggregate_avg_tok_per_s": 21.92,
+      "speedup_vs_single": 1.41,
+      "overload": {
+        "concurrency": 8,
+        "wall_seconds": 14.53,
+        "ratio_vs_single": 5.13
+      },
+      "rounds": 2
+    },
+    {
+      "mode": "cpu",
+      "label": "CPU（纯 CPU 后端）",
+      "num_parallel": 4,
+      "context_length": 4096,
+      "on_gpu": false,
+      "size_gib": 2.97,
+      "size_vram_gib": 0.0,
+      "single_decode_tok_per_s": [
+        15.26,
+        15.25
+      ],
+      "single_avg_tok_per_s": 15.26,
+      "aggregate_tok_per_s": [
+        23.11,
+        24.03
+      ],
+      "aggregate_avg_tok_per_s": 23.57,
+      "speedup_vs_single": 1.54,
+      "overload": {
+        "concurrency": 16,
+        "wall_seconds": 17.41,
+        "ratio_vs_single": 5.95
+      },
+      "rounds": 2
+    },
+    {
+      "mode": "igpu",
+      "label": "iGPU（Vulkan 后端）",
+      "num_parallel": 1,
+      "context_length": 4096,
+      "on_gpu": true,
+      "size_gib": 2.18,
+      "size_vram_gib": 2.18,
+      "single_decode_tok_per_s": [
+        38.6,
+        38.59
+      ],
+      "single_avg_tok_per_s": 38.6,
+      "aggregate_tok_per_s": [
+        17.38,
+        17.82
+      ],
+      "aggregate_avg_tok_per_s": 17.6,
+      "speedup_vs_single": 0.46,
+      "overload": {
+        "concurrency": 4,
+        "wall_seconds": 5.55,
+        "ratio_vs_single": 2.51
+      },
+      "rounds": 2
+    },
+    {
+      "mode": "igpu",
+      "label": "iGPU（Vulkan 后端）",
+      "num_parallel": 2,
+      "context_length": 4096,
+      "on_gpu": true,
+      "size_gib": 2.49,
+      "size_vram_gib": 2.49,
+      "single_decode_tok_per_s": [
+        33.26,
+        34.11
+      ],
+      "single_avg_tok_per_s": 33.69,
+      "aggregate_tok_per_s": [
+        62.52,
+        62.42
+      ],
+      "aggregate_avg_tok_per_s": 62.47,
+      "speedup_vs_single": 1.85,
+      "overload": {
+        "concurrency": 8,
+        "wall_seconds": 6.04,
+        "ratio_vs_single": 3.26
+      },
+      "rounds": 2
+    },
+    {
+      "mode": "igpu",
+      "label": "iGPU（Vulkan 后端）",
+      "num_parallel": 4,
+      "context_length": 4096,
+      "on_gpu": true,
+      "size_gib": 2.95,
+      "size_vram_gib": 2.95,
+      "single_decode_tok_per_s": [
+        34.94,
+        35.23
+      ],
+      "single_avg_tok_per_s": 35.08,
+      "aggregate_tok_per_s": [
+        115.71,
+        109.07
+      ],
+      "aggregate_avg_tok_per_s": 112.39,
+      "speedup_vs_single": 3.2,
+      "overload": {
+        "concurrency": 16,
+        "wall_seconds": 7.26,
+        "ratio_vs_single": 3.95
+      },
+      "rounds": 2
+    }
+  ],
+  "failures": [
+    {
+      "mode": "cpu",
+      "num_parallel": 1,
+      "error": "ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。"
+    }
+  ]
+}

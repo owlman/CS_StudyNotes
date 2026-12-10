@@ -1,0 +1,186 @@
+{
+  "timestamp": "2026-12-10T14:22:59",
+  "engine": "ollama",
+  "script": "parallel_bench.py",
+  "model": "llama3.2:3b",
+  "max_tokens": 128,
+  "prompt": "用一句话解释什么是 NPU（神经网络处理单元）。",
+  "context_length": 4096,
+  "results": [
+    {
+      "mode": "cpu",
+      "label": "CPU（纯 CPU 后端）",
+      "num_parallel": 1,
+      "context_length": 4096,
+      "on_gpu": false,
+      "size_gib": 2.19,
+      "size_vram_gib": 0.0,
+      "single_decode_tok_per_s": [
+        21.36,
+        22.26,
+        23.49
+      ],
+      "single_avg_tok_per_s": 22.37,
+      "aggregate_tok_per_s": [
+        21.47,
+        24.26,
+        24.42
+      ],
+      "aggregate_avg_tok_per_s": 23.39,
+      "aggregate_e2e_avg_tok_per_s": 22.57,
+      "speedup_vs_single": 1.05,
+      "overload": {
+        "concurrency": 4,
+        "wall_seconds": 7.41,
+        "ratio_vs_single": 3.71
+      },
+      "rounds": 3
+    },
+    {
+      "mode": "cpu",
+      "label": "CPU（纯 CPU 后端）",
+      "num_parallel": 2,
+      "context_length": 4096,
+      "on_gpu": false,
+      "size_gib": 2.5,
+      "size_vram_gib": 0.0,
+      "single_decode_tok_per_s": [
+        24.24,
+        24.17,
+        24.09
+      ],
+      "single_avg_tok_per_s": 24.17,
+      "aggregate_tok_per_s": [
+        32.53,
+        32.73,
+        33.57
+      ],
+      "aggregate_avg_tok_per_s": 32.94,
+      "aggregate_e2e_avg_tok_per_s": 30.19,
+      "speedup_vs_single": 1.36,
+      "overload": {
+        "concurrency": 8,
+        "wall_seconds": 10.78,
+        "ratio_vs_single": 5.82
+      },
+      "rounds": 3
+    },
+    {
+      "mode": "cpu",
+      "label": "CPU（纯 CPU 后端）",
+      "num_parallel": 4,
+      "context_length": 4096,
+      "on_gpu": false,
+      "size_gib": 2.97,
+      "size_vram_gib": 0.0,
+      "single_decode_tok_per_s": [
+        23.6,
+        23.98,
+        23.29
+      ],
+      "single_avg_tok_per_s": 23.63,
+      "aggregate_tok_per_s": [
+        39.22,
+        52.27,
+        51.33
+      ],
+      "aggregate_avg_tok_per_s": 47.61,
+      "aggregate_e2e_avg_tok_per_s": 42.49,
+      "speedup_vs_single": 2.02,
+      "overload": {
+        "concurrency": 16,
+        "wall_seconds": 14.92,
+        "ratio_vs_single": 7.92
+      },
+      "rounds": 3
+    },
+    {
+      "mode": "igpu",
+      "label": "iGPU（Vulkan 后端）",
+      "num_parallel": 1,
+      "context_length": 4096,
+      "on_gpu": true,
+      "size_gib": 2.18,
+      "size_vram_gib": 2.18,
+      "single_decode_tok_per_s": [
+        39.31,
+        38.15,
+        39.33
+      ],
+      "single_avg_tok_per_s": 38.93,
+      "aggregate_tok_per_s": [
+        38.94,
+        39.17,
+        39.26
+      ],
+      "aggregate_avg_tok_per_s": 39.12,
+      "aggregate_e2e_avg_tok_per_s": 37.24,
+      "speedup_vs_single": 1.0,
+      "overload": {
+        "concurrency": 4,
+        "wall_seconds": 4.26,
+        "ratio_vs_single": 3.92
+      },
+      "rounds": 3
+    },
+    {
+      "mode": "igpu",
+      "label": "iGPU（Vulkan 后端）",
+      "num_parallel": 2,
+      "context_length": 4096,
+      "on_gpu": true,
+      "size_gib": 2.49,
+      "size_vram_gib": 2.49,
+      "single_decode_tok_per_s": [
+        38.02,
+        39.13,
+        38.85
+      ],
+      "single_avg_tok_per_s": 38.66,
+      "aggregate_tok_per_s": [
+        66.71,
+        69.22,
+        69.89
+      ],
+      "aggregate_avg_tok_per_s": 68.61,
+      "aggregate_e2e_avg_tok_per_s": 63.38,
+      "speedup_vs_single": 1.77,
+      "overload": {
+        "concurrency": 8,
+        "wall_seconds": 4.86,
+        "ratio_vs_single": 4.47
+      },
+      "rounds": 3
+    },
+    {
+      "mode": "igpu",
+      "label": "iGPU（Vulkan 后端）",
+      "num_parallel": 4,
+      "context_length": 4096,
+      "on_gpu": true,
+      "size_gib": 2.95,
+      "size_vram_gib": 2.95,
+      "single_decode_tok_per_s": [
+        39.49,
+        39.82,
+        39.45
+      ],
+      "single_avg_tok_per_s": 39.58,
+      "aggregate_tok_per_s": [
+        121.71,
+        125.64,
+        123.65
+      ],
+      "aggregate_avg_tok_per_s": 123.67,
+      "aggregate_e2e_avg_tok_per_s": 111.54,
+      "speedup_vs_single": 3.12,
+      "overload": {
+        "concurrency": 16,
+        "wall_seconds": 5.8,
+        "ratio_vs_single": 5.46
+      },
+      "rounds": 3
+    }
+  ],
+  "failures": []
+}

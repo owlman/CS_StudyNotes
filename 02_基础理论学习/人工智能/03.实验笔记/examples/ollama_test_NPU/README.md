@@ -16,6 +16,7 @@ Intel Lunar Lake（Core Ultra 7 258V）本地大模型推理基准 —— **NPU 
 |---|---|---|---|
 |`ov_bench.py`|OpenVINO GenAI|**NPU / GPU / CPU**|唯一能跑 Intel NPU 的路径|
 |`ollama_bench.py`|Ollama（llama.cpp）|**CPU / iGPU(Vulkan)**|Ollama **没有 NPU 后端**|
+|`parallel_bench.py`|Ollama（llama.cpp）|**CPU / iGPU(Vulkan)**|并发扩展性：`OLLAMA_NUM_PARALLEL` 各档位的吞吐与排队|
 
 实测依据：`ollama 0.40.16` 的 `lib\ollama\` 下只有 `ggml-cpu-*.dll`（14 种微架构）、
 `cuda_v12\`、`cuda_v13\`、`rocm_v7_1\`、`vulkan\ggml-vulkan.dll` —— 无 NPU / OpenVINO / SYCL。
@@ -262,7 +263,65 @@ MoE 模型在本机（32GB 共享内存 + 无独显）上的表现很突出：**
 
 ---
 
-## 六、`run_all.ps1` —— 一键全跑
+## 六、`parallel_bench.py` —— `NUM_PARALLEL` 并发扩展性压测
+
+`ollama_bench.py` 测的是「一个请求有多快」，这个脚本测的是「并发起来一共能有多快」：
+在 `OLLAMA_NUM_PARALLEL` = 1 / 2 / 4 三档下分别测量单请求速率、并发聚合吞吐，
+以及「并发数超过 `NUM_PARALLEL`」时的排队放大倍数。
+
+### 参数
+
+|参数|默认|说明|
+|---|---|---|
+|`--model`|`llama3.2:3b`|ollama 里的模型名|
+|`--modes`|`cpu igpu`|要测的后端|
+|`--parallel-levels`|`1 2 4`|`OLLAMA_NUM_PARALLEL` 的档位|
+|`--rounds`|`2`|每档采样轮数（正式取数建议 `--rounds 3`）|
+|`--max-tokens`|`128`|每轮生成上限|
+|`--context-length`|`4096`|实例的 `OLLAMA_CONTEXT_LENGTH`|
+|`--port`|`11500`|自起 serve 的起始端口（CPU / iGPU 各占一个）|
+|`--models-dir`|自动探测|探测顺序同 `ollama_bench.py`|
+|`--ollama`|自动查找|`ollama.exe` 路径|
+|`--no-save`|—|不写 `results/`|
+
+### 输出怎么读
+
+结果落到 `results/parallel-<时间戳>.json`，每个档位一条记录：
+
+|字段|含义|
+|---|---|
+|`single_decode_tok_per_s`|单请求（并发 1）时的 decode 速率|
+|`aggregate_tok_per_s`|并发数 = `NUM_PARALLEL` 时的聚合吞吐|
+|`aggregate_e2e_avg_tok_per_s`|聚合吞吐的端到端口径（含排队与 prefill）|
+|`speedup_vs_single`|聚合 ÷ 单请求，即扩展比|
+|`overload.ratio_vs_single`|以 4 × `NUM_PARALLEL` 并发压测时，总耗时 ÷ 单请求耗时（排队放大倍数）|
+|`size_vram_gib`|**判断 iGPU 是否真生效的硬证据**，与 `size_gib` 相等即全量 offload|
+
+### 实测基线（`llama3.2:3b`，2026-12-10，两次独立运行 × 每次三轮 = 每档 6 个样本；表中为 6 个样本的均值，排队比为两次运行的重合区间）
+
+|后端|`NUM_PARALLEL`|单请求 tok/s|聚合 tok/s|扩展比|排队比|
+|---|---|---|---|---|---|
+|CPU|1|23.35|23.54|1.01×|3.71 ~ 4.04×|
+|CPU|2|24.12|32.44|1.34×|5.82 ~ 5.87×|
+|CPU|4|23.69|49.56|2.09×|7.86 ~ 7.92×|
+|iGPU|1|39.23|39.32|1.00×|3.92 ~ 4.01×|
+|iGPU|2|38.97|68.73|1.76×|4.47 ~ 4.52×|
+|iGPU|4|38.97|122.72|3.15×|5.41 ~ 5.46×|
+
+> iGPU 各档的 `size_vram` 与 `size` 相等（2.18 / 2.49 / 2.95 GiB），说明模型已全量 offload。
+> 早期记过的 iGPU 单请求 16 tok/s 读数是后端尚未生效时测的（`size_vram` 为 0），已作废。
+
+两次独立运行（`parallel-20261210-142521.json` 与 `parallel-20261210-142851.json`）互相吻合：
+CPU `NUM_PARALLEL=4` 的聚合速率区间分别是 39.2~52.3 与 49.3~52.7 tok/s，
+iGPU 侧两次的聚合速率均值差在 1.5% 以内，因此上表的扩展比可以当作稳定结论看。
+另有一次 `parallel-20261210-142135.json` 记录的是失败：CPU / `NUM_PARALLEL=1` 首轮抛
+`ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。`
+该次运行整体作废、没有进入上表，但它与另外两次成功的 JSON 一起留在 `results/` 里，
+是为了说明压测确实会因环境干扰失败 —— 取数时要看 `failures` 字段，而不是只看 `results`。
+
+---
+
+## 七、`run_all.ps1` —— 一键全跑
 
 ```powershell
 # 默认：OpenVINO 三设备 + Ollama 两模式
@@ -296,12 +355,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 
 ---
 
-## 七、结果文件
+## 八、结果文件
 
 ```bash
 results/
 ├── ov-20261115-142428.json       # 单次完整结果（含 env、每轮耗时、样例输出）
 ├── ollama-20261115-140953.json
+├── parallel-20261210-142135.json     # 并发压测（本次失败：CPU P=1 抛 ConnectionResetError）
+├── parallel-20261210-142521.json     # 并发压测（每档一条记录，第 1 次成功运行）
+├── parallel-20261210-142851.json     # 并发压测（每档一条记录，第 2 次成功运行）
 └── history.jsonl                 # 追加式摘要，一行一次运行
 ```
 
@@ -317,7 +379,7 @@ results/
 
 ---
 
-## 八、怎么加自己的模型
+## 九、怎么加自己的模型
 
 **OpenVINO（NPU 可用）**：必须是 int4/int8 量化的 OpenVINO IR，不能是 GGUF。
 
@@ -342,7 +404,7 @@ python ollama_bench.py --model qwen2.5:14b --runs 3
 
 ---
 
-## 九、故障排查
+## 十、故障排查
 
 |症状|原因|解法|
 |---|---|---|
@@ -355,11 +417,13 @@ python ollama_bench.py --model qwen2.5:14b --runs 3
 |tok/s 低得离谱（<2）|tokenizer 计数写错|`encode(...).input_ids` 是 Tensor，必须用 `.get_size()`，不是 `len()`|
 |PowerShell 脚本报 `The string is missing the terminator` 之类怪错|`.ps1` 存成了 UTF-8 **无 BOM**，中文被按 ANSI 解码|存成 **UTF-8 with BOM**|
 |长任务日志只留一个 `^C`|父进程被终止，CTRL_C_EVENT 打到了子进程|用 `Start-Process cmd.exe -WindowStyle Hidden`（独立 console）|
+|`error: unrecognized arguments: --modes cpu igpu ...`|脚本 `import ollama_bench` 时，后者自己的 `_ensure_venv()` 用**它自己的** `__file__` 重新 `execv`，把本脚本的 CLI 参数换成了 `ollama_bench.py` 的参数|在 `from ollama_bench import ...` **之前**先调用本脚本自己的 `_ensure_venv()`，让重新 exec 时带上本脚本的 `__file__` 与 `sys.argv`|
+|并发压测首轮报 `ConnectionResetError: [WinError 10054]`|新起的 `ollama serve` 进程与端口探测之间存在竞态，请求打到还没完全就绪的实例上|看 JSON 里的 `failures` 字段确认是环境问题而非脚本问题；重跑一次即可（`results/parallel-20261210-142135.json` 就是这么留下的）|
 |30B 模型加载完只剩 0.4GB 内存，生成慢到 1.7 tok/s|桌面版 Ollama 的默认上下文是 256K，KV cache 把 32GB 内存吃干|见下节「上下文长度与内存」，改 `db.sqlite` 的 `settings.context_length` 并重启应用|
 
 ---
 
-## 十、上下文长度与内存（大模型的真正约束）
+## 十一、上下文长度与内存（大模型的真正约束）
 
 在 32GB 共享内存、无独显的机器上，**上下文长度比模型选择更能决定你会不会遇到 “慢得像不能用” 的体验**。
 
@@ -390,12 +454,13 @@ update settings set context_length = 16384;
 
 ---
 
-## 十一、目录结构
+## 十二、目录结构
 
 ```bash
 ollama_test_NPU/
 ├── ov_bench.py           # OpenVINO：NPU / GPU / CPU
 ├── ollama_bench.py       # Ollama：CPU / iGPU(Vulkan)
+├── parallel_bench.py     # Ollama：NUM_PARALLEL 并发扩展性压测
 ├── run_all.ps1           # 一键全跑（UTF-8 with BOM）
 ├── test_results_integrity.py # 离线自检：results/ 与 README 基线是否一致（pytest）
 ├── requirements.txt
@@ -411,7 +476,7 @@ ollama_test_NPU/
 
 ---
 
-## 十二、工程自检（pytest）
+## 十三、工程自检（pytest）
 
 基准脚本把每次运行的原始数据落到 `results/`，而 README 里的基线表格是手抄的 ——
 两边迟早会漂。这个自检把「文档 ↔ 原始数据」锁在一起，**不需要 GPU / NPU / Ollama 服务**，纯离线跑：
