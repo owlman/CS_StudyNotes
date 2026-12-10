@@ -1017,9 +1017,7 @@ uv run pytest -v
 
 ## 补充实验
 
-接下来的这三个实验都是我在 2026-11 添置新机器之后对这篇笔记补做的补充，其中最基础的、也最容易被忽略的工作是我为这些实验构建的配套工程。我将实验脚本、模型缓存与结果记录都固化在了 `examples/ollama_test_NPU` 这个独立小项目里，以便后面的实验可以共用同一套基础设施。
-
-为了让读者能自己复现这些实验，我在这里会先交代实验环境与项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。至于具体的实测数据与结论，读者可以参考后面具体的实验记录。
+接下来的这三个实验都是我在 2026-11 添置新机器之后对这篇笔记补做的补充，其中最基础的、也最容易被忽略的工作是我为这套补充实验配置的测试工程。也就是说，我将实验过程中会用到的测试脚本、模型缓存与结果记录都固化在了 `examples/ollama_test_NPU` 这个独立小项目里，以便后面的实验可以共用同一套基础设施。
 
 总的来说，接下来的三个实验是层层递进的，也共享同一台机器与同一套工具链：
 
@@ -1027,11 +1025,11 @@ uv run pytest -v
 - **实验二** 回答 “该用哪条路测”：在 NPU / iGPU / CPU 三条后端之间做选型实测；
 - **实验三** 回答 “这条路能扛多重的模型”：30B 级代码模型在这台 32GB 共享内存的核显机器上到底跑不跑得动。
 
-依赖关系是单向的：实验一是后两次实验的前提，实验二的结论（走 Ollama / iGPU 路线）又是实验三选型的直接依据。如果跳过实验一直接看后两次实验的数值，那些数字既无法复现，也无法与别的机器横向比较。
+需要特别说明的是，这三个实验之间的依赖关系是单向的：实验一是后两次实验的前提，实验二的结论（走 Ollama / iGPU 路线）又是实验三选型的直接依据。如果跳过实验一直接看后两次实验的数值，那些数字既无法复现，也无法与别的机器横向比较。
 
 ### 实验一：搭一套可一键复现的本地推理测试工程
 
-首先，为免读者在后面的数据表里混淆口径，我们在这篇笔记中先后用到了四组不同的模型与框架组合，这里也一并先用一张表格做个汇总（见表 3）。
+为了确保这套补充实验是可以复现的，我们会先在这里交代清楚实验所使用的软硬件环境与测试工程的项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。基于之前提到的实验目的，我们在这篇笔记中先后会用到四组不同的模型与框架组合，这里先用一张表格做个汇总（见表 3）。
 
 |对应章节|推理框架|模型|量化 / 规格|目标设备|数据位置|
 |---|---|---|---|---|---|
@@ -1054,13 +1052,13 @@ uv run pytest -v
 |推理框架|OpenVINO 2026.4.1（覆盖 NPU/GPU/CPU）、Ollama 0.40.16（覆盖 CPU/iGPU）|
 |Python|3.14.10（项目内 `.venv` 隔离）|
 
-**表 4**：补充实验所在的运行环境
+**表 4**：补充实验所用的软硬件环境
 
 > [!NOTE] 关于量化口径：`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩** —— 只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；Ollama 侧的 `Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
 >
 > [!NOTE] 关于 Python 版本的选择：OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免读者换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
 
-下面，让我们再来看看这套补充实验的配套工程，它的整体项目结构大致如下：
+下面，让我们正式为这套补充实验配置一套可复现的本地推理测试工程，它的整体目录结构应该大致如下：
 
 ```bash
 ollama_test_NPU
@@ -1073,15 +1071,13 @@ ollama_test_NPU
 └── .venv/                # Python 3.14 虚拟环境（不入库）
 ```
 
-读者可以看到，这个配套工程主要用到了 OpenVINO 和 Ollama 两种模型推理。下面，让我们先从 OpenVINO 开始介绍。
+在这个测试工程中，我们主要用到了 OpenVINO 和 Ollama 这两种模型推理框架。下面，让我们先从 OpenVINO 开始介绍。
 
 #### 为什么测 NPU 只能用 OpenVINO
 
-Ollama 官方文档在硬件支持一节中列出的加速路径有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。**（详见 [Ollama 硬件支持文档](https://docs.ollama.com/gpu)）。
+在 [Ollama 官方文档](https://docs.ollama.com/gpu)中，我们可以看到关于硬件支持的加速路径一共有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。**。关于这一点，我自己也在这台计算机上做了交叉验证：当前安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
 
-关于这一点，本文也在这台计算机上做了交叉验证：当前安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
-
-归根结底，**想测 NPU，只能换 OpenVINO GenAI；想看 Ollama 自身的调优收益，就只能在 CPU 与 iGPU 之间比较。** 这也是本实验拆成两个独立脚本、而不是写成一个 “通用工具” 的原因（GenAI 侧的推理入口与最小示例见 [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)）。
+归根结底，**想测 NPU，只能换 OpenVINO GenAI；想看 Ollama 自身的调优收益，就只能在 CPU 与 iGPU 之间比较。** 这也是我在这个配套工程中将相关测试拆成两个独立脚本、而不是写成一个 “通用工具” 的原因（GenAI 侧的推理入口与最小示例见 [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)）。
 
 #### OpenVINO 侧：NPU 的两条硬约束
 

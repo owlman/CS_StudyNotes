@@ -5,7 +5,7 @@ Intel Lunar Lake（Core Ultra 7 258V）本地大模型推理基准 —— **NPU 
 在 ASUS 笔记本（Core Ultra 7 258V + Intel Arc 140V iGPU + Intel AI Boost NPU）上实测固化，
 目的是**一条命令跑出一张可比的速度表**，而不是每次现写探针脚本。
 
-> 项目位置：`CS_StudyNotes/02_基础理论学习/人工智能/01.学习笔记/examples/ollama_test_NPU/`
+> 项目位置：`CS_StudyNotes/02_基础理论学习/人工智能/03.实验笔记/examples/ollama_test_NPU/`
 > 配套笔记：《[[LLM 的部署与测试]]》的 “实验二：NPU / iGPU / CPU 三方推理后端选型实测” 一节。
 
 ---
@@ -35,7 +35,7 @@ Intel Lunar Lake（Core Ultra 7 258V）本地大模型推理基准 —— **NPU 
   所以项目内必须靠 venv 隔离
 
 ```powershell
-cd "D:\Working\writing\CS_StudyNotes\02_基础理论学习\人工智能\01.学习笔记\examples\ollama_test_NPU"
+cd "D:\Working\writing\CS_StudyNotes\02_基础理论学习\人工智能\03.实验笔记\examples\ollama_test_NPU"
 uv venv --python 3.14 .venv          # 已建好，重建时才需要
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 ```
