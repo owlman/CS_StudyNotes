@@ -1,6 +1,9 @@
 {
   "project": "owlman/Tetris",
   "window": "2026-11-07 ~ 2026-11-11",
+  "baseline_commits": 4,
+  "baseline_self_score": 5.7,
+  "note": "口径说明：commits 为仓库累计提交数，逐轮求和 44 = 实验期 40 + 实验前 4 个基线提交，基线提交数见 baseline_commits；tasks_done 是「条目」口径的累计值（末轮 37 = 闭环率分子），与表 5 的「待办编号」口径不是一回事，逐轮分布见 todo_items；new_defects 按缺陷的发现轮次记录，五处对应正文《实验分析》一节的新增缺陷表；self_score 只在第 13、14 轮有九维度自评快照；实验前的闪烁修复环节另有 1 处当场自愈的缺陷，不计入本实验的逐轮记录。",
   "rounds": [
     {
       "round": 1,
@@ -13,7 +16,11 @@
       "changed_lines": 120,
       "clean_build_seconds": 0,
       "full_repaint_ms": 0,
-      "dirty_repaint_ms": 0
+      "dirty_repaint_ms": 0,
+      "todo_items": 5,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 2,
@@ -26,7 +33,11 @@
       "changed_lines": 210,
       "clean_build_seconds": 0,
       "full_repaint_ms": 0,
-      "dirty_repaint_ms": 0
+      "dirty_repaint_ms": 0,
+      "todo_items": 2,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 3,
@@ -39,7 +50,11 @@
       "changed_lines": 180,
       "clean_build_seconds": 0,
       "full_repaint_ms": 0,
-      "dirty_repaint_ms": 0
+      "dirty_repaint_ms": 0,
+      "todo_items": 4,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 4,
@@ -52,7 +67,11 @@
       "changed_lines": 150,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0,
-      "dirty_repaint_ms": 0
+      "dirty_repaint_ms": 0,
+      "todo_items": 1,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 5,
@@ -65,7 +84,11 @@
       "changed_lines": 260,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 3,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 6,
@@ -78,7 +101,11 @@
       "changed_lines": 190,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 1,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 7,
@@ -91,7 +118,11 @@
       "changed_lines": 140,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 0,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 8,
@@ -99,12 +130,16 @@
       "human_interventions": 1,
       "tests_total": 44,
       "tests_passed": 44,
-      "new_defects": 1,
+      "new_defects": 0,
       "commits": 3,
       "changed_lines": 300,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 0,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 9,
@@ -112,12 +147,16 @@
       "human_interventions": 1,
       "tests_total": 57,
       "tests_passed": 57,
-      "new_defects": 0,
+      "new_defects": 1,
       "commits": 3,
       "changed_lines": 520,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 5,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 10,
@@ -130,7 +169,11 @@
       "changed_lines": 200,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 2,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 11,
@@ -143,7 +186,11 @@
       "changed_lines": 170,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 4,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 12,
@@ -156,7 +203,11 @@
       "changed_lines": 150,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 5,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": null
     },
     {
       "round": 13,
@@ -164,12 +215,16 @@
       "human_interventions": 1,
       "tests_total": 76,
       "tests_passed": 76,
-      "new_defects": 0,
+      "new_defects": 2,
       "commits": 3,
       "changed_lines": 190,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.125,
-      "dirty_repaint_ms": 0.002
+      "dirty_repaint_ms": 0.002,
+      "todo_items": 1,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": 8.6
     },
     {
       "round": 14,
@@ -177,13 +232,17 @@
       "human_interventions": 1,
       "tests_total": 86,
       "tests_passed": 86,
-      "new_defects": 0,
+      "new_defects": 2,
       "commits": 3,
       "changed_lines": 210,
       "clean_build_seconds": 12,
       "full_repaint_ms": 0.1261,
       "dirty_repaint_ms": 0.0009,
-      "tasks_total": 38
+      "tasks_total": 38,
+      "todo_items": 6,
+      "rollback_failures": 0,
+      "author_wrote_core": false,
+      "self_score": 8.7
     }
   ]
 }
