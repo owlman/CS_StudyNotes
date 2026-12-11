@@ -1122,9 +1122,13 @@ uv run pytest -v
 
 ## 实验一：搭一套可一键复现的本地推理测试工程
 
-接下来的这三个实验都是我们在 2026-11 添置新机器之后对这篇笔记补做的补充，其中最基础的、也最容易被忽略的工作是我们为这套补充实验配置的测试工程。也就是说，我们将实验过程中会用到的测试脚本、模型缓存与结果记录都固化在了 `examples/ollama_test_NPU` 这个独立小项目里，以便后面的实验可以共用同一套基础设施。
+> [!NOTE] 关于补充实验的说明
+>
+> 接下来的这三个实验都是我们在 2026-11 添置新机器之后对这篇笔记补做的补充，其中最基础的、也最容易被忽略的工作是我们为这套补充实验配置的测试工程。也就是说，我们将实验过程中会用到的测试脚本、模型缓存与结果记录都固化在了 `examples/ollama_test_NPU` 这个独立小项目里，以便后面的实验可以共用同一套基础设施。
+>
+> 为了确保这套补充实验是可以复现的，我们接下来会先花一点时间交代清楚这些实验所使用的软硬件环境与测试工程的项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。
 
-为了确保这套补充实验是可以复现的，我们会先在这里交代清楚实验所使用的软硬件环境与测试工程的项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。现在，让我们言归正传，基于之前提到的实验目的，在这篇笔记中先后会用到四组不同的模型与框架组合，具体如表 3 所示。
+现在，让我们言归正传，基于之前提到的实验目的，在这篇笔记中先后会用到四组不同的模型与框架组合，其具体情况如表 3 所示。
 
 |对应章节|推理框架|模型|量化 / 规格|目标设备|数据位置|
 |---|---|---|---|---|---|
@@ -1136,7 +1140,7 @@ uv run pytest -v
 
 **表 3**：这篇笔记中涉及的模型、推理框架与目标设备对照
 
-表 3 的第一行对应的是我们在补充实验之前那批部署与测试工作，它所在的环境是我们 2026-11 之前使用的软硬件配置；其余几行对应的是下面三个实验所用的模型，它们所依赖的软硬件环境见表 4（实测环境；各版本支持的操作系统与 Python 组合见 [OpenVINO 系统要求](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino/system-requirements.html)）：
+在表 3 中，第一行对应的是我们在补充实验之前那批部署与测试工作，它所使用的就是我们在 2026-11 之前的软硬件环境；其余几行对应的是下面三个实验所用的模型，它们所依赖的软硬件环境见表 4（实测环境；各版本支持的操作系统与 Python 组合见 [OpenVINO 系统要求](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino/system-requirements.html)）：
 
 |项目|内容|
 |---|---|
@@ -1149,9 +1153,13 @@ uv run pytest -v
 
 **表 4**：补充实验所用的软硬件环境
 
-> [!NOTE] 关于量化口径：`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩** —— 只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；Ollama 侧的 `Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
+> [!NOTE] 关于量化口径
 >
-> [!NOTE] 关于 Python 版本的选择：OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
+> `OpenVINO/Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩** —— 只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；Ollama 侧的 `Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
+
+> [!NOTE] 关于 Python 版本的选择
+>
+> OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
 
 下面，让我们正式来为这套补充实验配置一套可复现的本地推理测试工程，它的整体目录结构应该大致如下：
 
@@ -1171,18 +1179,18 @@ ollama_test_NPU
 
 ### 为什么测 NPU 只能用 OpenVINO
 
-在 [Ollama 官方文档](https://docs.ollama.com/gpu)中，我们可以看到关于硬件支持的加速路径一共有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。** 关于这一点，我们也可以在自己所在的计算机上做交叉验证。例如在这里，当前安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
+在 [Ollama 官方文档](https://docs.ollama.com/gpu)中，我们可以看到关于硬件支持的加速路径一共有四条：NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，以及 Windows 与 Linux 上的额外 GPU 支持走 Vulkan。**其中并没有 NPU。** 关于这一点，我们也可以在自己所用的计算机上做交叉验证。例如在当前实验环境中，机器上安装的 Ollama 0.40.16（产物对应 [Ollama 仓库](https://github.com/ollama/ollama) 中各后端目录的构建结果），其 `lib\ollama\` 目录下只有 `ggml-cpu-*.dll`（覆盖 14 种微架构）、`cuda_v12\`、`cuda_v13\`、`rocm_v7_1\` 与 `vulkan\`（内含 `ggml-vulkan.dll`）五类产物，没有任何 NPU / OpenVINO / SYCL 相关后端。
 
 归根结底，**想测 NPU，只能换 OpenVINO GenAI；想看 Ollama 自身的调优收益，就只能在 CPU 与 iGPU 之间比较。** 这也是我们在这个配套工程中将相关测试拆成两个独立脚本、而不是写成一个 “通用工具” 的原因（GenAI 侧的推理入口与最小示例见 [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)）。
 
 ### OpenVINO 侧：NPU 的两条硬约束
 
-另外，在正式动手编写测试脚本之前，我们还查阅了 OpenVINO 官方文档，其中如下两条关于 NPU 的说明值得先提出来（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
+另外，在正式动手编写测试脚本之前，我们还需要查阅一下 OpenVINO 官方文档，尤其要注意下面这两条关于 NPU 的约束说明（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
 
 1. NPU 是随 Intel Core Ultra 一代引入的低功耗硬件单元，因此，**在执行实验之前需要系统已安装 NPU 驱动**（驱动版本要求与配置见 [OpenVINO Intel NPU 配置指南](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-npu.html)）；
 2. NPU 上的动态 shape 支持目前仍是 preview（实验性）特性，**只有 `Compiler-In-Plugin` 编译类型支持动态 shape**，`Compiler-In-Driver` 路径不支持；从 NPU40XX（Lunar Lake）平台起才提供该能力，并要求 Windows NPU 驱动的版本需在 32.0.100.4621 以上。
 
-第 2 条直接决定了脚本的写法。LLM 的提示词长度天然是动态的，如果放任 shape 变化，NPU 会为每种长度组合各编译一份模型，首次加载可能拖到分钟级，看起来就像卡死了 —— [OpenVINO 动态 shape 支持](https://docs.openvino.ai/2026/openvino-workflow/running-inference/model-input-output/dynamic-shapes.html) 对这件事的说法是 “每次新的尺寸到来都重新调用 `reshape()` 与 `compile_model()` 是极其耗时的（extremely time-consuming）”，并提示动态 shape 对性能与内存占用的影响取决于具体插件（CPU / GPU / NPU）与模型。所以脚本在 NPU 下把 shape 固定下来：
+其中的第 2 条直接决定了我们测试脚本的写法。因为 LLM 的提示词长度天然是动态的，如果放任 shape 变化，NPU 会为每种长度组合各编译一份模型，首次加载可能拖到分钟级，看起来就像是被卡死了。关于这一点，《[OpenVINO 动态 shape 支持](https://docs.openvino.ai/2026/openvino-workflow/running-inference/model-input-output/dynamic-shapes.html)》这篇文档中的说法是：“每次新的尺寸到来都重新调用 `reshape()` 与 `compile_model()` 是极其耗时的（extremely time-consuming）”，并提示动态 shape 对性能与内存占用的影响取决于具体插件（CPU / GPU / NPU）与模型。所以脚本在 NPU 下把 shape 固定下来：
 
 ```python
 props["MAX_PROMPT_LEN"] = 1024      # 固定 prompt 长度上限
