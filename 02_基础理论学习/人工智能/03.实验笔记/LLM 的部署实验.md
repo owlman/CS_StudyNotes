@@ -2,7 +2,7 @@
 title: LLM 的部署实验
 author: 凌杰
 date: 2026-01-31
-updated: 2026-12-08
+updated: 2026-12-12
 tags: [LLM本地部署, Ollama, OpenVINO, NPU]
 categories: [基础理论学习, 人工智能]
 ---
@@ -19,9 +19,9 @@ categories: [基础理论学习, 人工智能]
 
 > [!TIP] 阅读建议
 >
-> 只想把模型跑起来，读 “关于 LLM 的本地部署” 一章即可；想判断 “这台机器到底能扛多大的模型”，重点看 “实验三” 与其中的 “内存账” 一节；关心生产落地，直接跳到 “工程化落地” 一章；想完整跟一遍三个实验的实测流程，则从 “实验一” 一直读到 “实验三”。如果只想查数，三张表够用：表 2 是测试判据与预期范围，表 3 是全文模型与量化口径对照，表 13 是上线前检查清单。
+> 只想把模型跑起来，读 “关于 LLM 的本地部署” 一章即可；想判断 “这台机器到底能扛多大的模型”，重点看 “补充实验 2” 与其中的 “内存账” 一节；关心生产落地，直接跳到 “工程化落地” 一章；想完整跟一遍三个实验的实测流程，则从 “补充工作” 一直读到 “补充实验 2”。如果只想查数，三张表够用：表 2 是测试判据与预期范围，表 3 是全文模型与量化口径对照，表 13 是上线前检查清单。
 >
-> 后文的三个实验是我们在 2026-11 添置新机器之后补做的补充实验，层层递进、共享同一台机器与同一套工具链：**实验一** 回答 “能不能测”，把 “跑一次推理” 变成一套可一键复现、可横向比较的测试工程；**实验二** 回答 “该用哪条路测”，在 NPU / iGPU / CPU 三条后端之间做选型实测；**实验三** 回答 “这条路能扛多重的模型”，30B 级代码模型在这台 32GB 共享内存的核显机器上到底跑不跑得动。三者之间的依赖是单向的：实验一是后两次的前提，实验二的结论（走 Ollama / iGPU 路线）又是实验三选型的直接依据；跳过实验一直接看后两次实验的数值，那些数字既无法复现，也无法与别的机器横向比较。
+> 后文的三个实验是我们在 2026-11 添置新机器之后补做的补充实验，层层递进、共享同一台机器与同一套工具链：**补充工作** 回答 “能不能测”，把 “跑一次推理” 变成一套可一键复现、可横向比较的测试工程；**补充实验 1** 回答 “该用哪条路测”，在 NPU / iGPU / CPU 三条后端之间做选型实测；**补充实验 2** 回答 “这条路能扛多重的模型”，30B 级代码模型在这台 32GB 共享内存的核显机器上到底跑不跑得动。三者之间的依赖是单向的：补充工作是后两次的前提，补充实验 1 的结论（走 Ollama / iGPU 路线）又是补充实验 2 选型的直接依据；跳过补充工作直接看后两次实验的数值，那些数字既无法复现，也无法与别的机器横向比较。
 
 ## 关于 LLM 的本地部署
 
@@ -85,9 +85,9 @@ Ollama 的安装过程本身非常简单，自行前往它的[官方下载页面
 >
 > 表中 “代表模型” 一列的型号与版本号，以各模型官方发布渠道（Ollama 官方模型库、各厂商的 Hugging Face 官方仓库与发布博客）为准； “适用场景” 与 “主要特点与优势” 属于编者对公开资料的综合判断，不构成厂商承诺。
 >
-> “硬件要求参考” 一列是**经验性估算**，按常见量化等级（如 Q4_K_M / int4）下 “模型能完整装进内存并留出足够上下文空间” 的口径给出，用于快速排除明显装不下的组合，**不是厂商公布的最低配置**。实际可用的显存与内存上限还会随上下文长度、并发数、KV cache 精度而变化；若要给出确切结论，应按本文 “实验三” 的实测方法自行实测。
+> “硬件要求参考” 一列是**经验性估算**，按常见量化等级（如 Q4_K_M / int4）下 “模型能完整装进内存并留出足够上下文空间” 的口径给出，用于快速排除明显装不下的组合，**不是厂商公布的最低配置**。实际可用的显存与内存上限还会随上下文长度、并发数、KV cache 精度而变化；若要给出确切结论，应按本文 “补充实验 2” 的实测方法自行实测。
 >
-> **实测校准（2026-12）**：这一格最初写的是 “建议 16GB+”，与后面 “实验三” 的实测对照后已按真实权重规模改写；在 32GB 共享内存、无独立显卡的机器上实测，该模型（Ollama 侧 Q4_K_M，API 报 `size` 18.28 GiB / `size_vram` 16.03 GiB，概称约 18 GiB）确实可以稳定运行，iGPU 后端实测 27.79 tok/s；但前提是把上下文长度压到 16K 量级，否则 256K 上下文的 KV cache 会把整机内存吃干。详见 “实验三” 的 “内存账” 一节。
+> **实测校准（2026-12）**：这一格最初写的是 “建议 16GB+”，与后面 “补充实验 2” 的实测对照后已按真实权重规模改写；在 32GB 共享内存、无独立显卡的机器上实测，该模型（Ollama 侧 Q4_K_M，API 报 `size` 18.28 GiB / `size_vram` 16.03 GiB，概称约 18 GiB）确实可以稳定运行，iGPU 后端实测 27.79 tok/s；但前提是把上下文长度压到 16K 量级，否则 256K 上下文的 KV cache 会把整机内存吃干。详见 “补充实验 2” 的 “内存账” 一节。
 
 根据上面的表格，我们可以先参照以下提示来确定选择：
 
@@ -1133,10 +1133,10 @@ uv run pytest -v
 |对应章节|推理框架|模型|量化 / 规格|目标设备|数据位置|
 |---|---|---|---|---|---|
 |使用 Python 调用本地 Ollama 模型 / 六类测试|Ollama|`llama3.2:3b`|默认量化（3B）|CPU|`examples/llm_tests/`，见上文表 2|
-|实验二：三个后端的横向对比|OpenVINO GenAI|`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov`|int4 IR（1.5B）|CPU / iGPU / NPU|见下文表 6|
-|实验二：Ollama 侧：CPU 与 iGPU 的差距|Ollama|`qwen3:8b`|Q4_K_M（约 5.2 GB）|CPU / iGPU（Vulkan）|见下文表 7|
+|补充实验 1：三个后端的横向对比|OpenVINO GenAI|`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov`|int4 IR（1.5B）|CPU / iGPU / NPU|见下文表 6|
+|补充实验 1：Ollama 侧：CPU 与 iGPU 的差距|Ollama|`qwen3:8b`|Q4_K_M（约 5.2 GB）|CPU / iGPU（Vulkan）|见下文表 7|
 |环境变量调优对照|Ollama|`qwen3:8b`|Q4_K_M（约 5.2 GB）|CPU → iGPU|9.10 → 9.24 → 15.36 tok/s|
-|实验三：32GB 共享内存的核显机器上的 30B 级代码模型|Ollama|`qwen3-coder:30b`|Q4_K_M（约 18 GiB，MoE 30.5B-A3B）|CPU / iGPU（Vulkan）|见下文表 8|
+|补充实验 2：32GB 共享内存的核显机器上的 30B 级代码模型|Ollama|`qwen3-coder:30b`|Q4_K_M（约 18 GiB，MoE 30.5B-A3B）|CPU / iGPU（Vulkan）|见下文表 8|
 
 **表 3**：这篇笔记中涉及的模型、推理框架与目标设备对照
 
@@ -1373,7 +1373,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 ## 补充实验 2：在 32GB 共享内存的核显机器上跑 30B 级代码模型
 
-实验二已经回答了 “在这台带 NPU 的机器上，NPU / iGPU / CPU 该怎么选”，接下来要回答的是另一个问题：**这台机器到底能扛多大的模型？** 为此我们在 2026-12 又补做了一组实验，机器还是 2026-11 采购的那台 —— Intel Core Ultra 7 258V（Lunar Lake），配 Intel Arc 140V iGPU 与 32GB LPDDR5X 内存，**没有独立显卡**。由于 Ollama 没有 NPU 推理后端（这一点在实验一里已经说明），本组实验只在 CPU 与 iGPU 之间做选择，测的不是 “哪个后端更快”，而是 “内存还够不够装下模型”。更关键的是，32GB 内存是 CPU 与 iGPU 共享的同一块物理内存。这意味着，如果要在这台计算机上部署模型，那么模型权重、KV cache、Windows 本身、以及正在开的 IDE 全都要从这里头分，这决定了问题的答案不是显卡的性能，而是这台机器能分配多少内存给模型做推理。
+补充实验 1 已经回答了 “在这台带 NPU 的机器上，NPU / iGPU / CPU 该怎么选”，接下来要回答的是另一个问题：**这台机器到底能扛多大的模型？** 为此我们在 2026-12 又补做了一组实验，机器还是 2026-11 采购的那台 —— Intel Core Ultra 7 258V（Lunar Lake），配 Intel Arc 140V iGPU 与 32GB LPDDR5X 内存，**没有独立显卡**。由于 Ollama 没有 NPU 推理后端（这一点在 “补充工作” 一节里已经说明），本组实验只在 CPU 与 iGPU 之间做选择，测的不是 “哪个后端更快”，而是 “内存还够不够装下模型”。更关键的是，32GB 内存是 CPU 与 iGPU 共享的同一块物理内存。这意味着，如果要在这台计算机上部署模型，那么模型权重、KV cache、Windows 本身、以及正在开的 IDE 全都要从这里头分，这决定了问题的答案不是显卡的性能，而是这台机器能分配多少内存给模型做推理。
 
 这次实验的主要目标是：确定 30B 级的代码模型在这台机器上能不能跑，如果能跑，它能快到什么程度。当然了，在正式开始实验之前，我们还是需要先把 “30B-A3B” 这类命名方式的规则读懂，后面讨论内存账与实测吞吐时才有共同的坐标系。
 
@@ -1413,7 +1413,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 ### 实测结果：CPU 与 iGPU 上的吞吐
 
-沿用实验二那套 `ollama_bench.py`（同样是 CPU 与 iGPU 两套隔离实例、每套 3 轮采样），结果如表 8 所示：
+沿用补充实验 1 那套 `ollama_bench.py`（同样是 CPU 与 iGPU 两套隔离实例、每套 3 轮采样），结果如表 8 所示：
 
 |模式|均值 tok/s（decode）|极差|最好 / 最差|prefill tok/s|TTFT（热请求）|是否进显存|模型加载耗时（冷启动）|
 |---|---|---|---|---|---|---|---|
@@ -1548,7 +1548,7 @@ qwen3:8b（qwen3）：2 × 36 层 × 8 个 KV 头 × 128 × 2 B(f16) ≈ 144 KiB
 | 框架 | 官方文档给出的硬件支持 | 在本机的落地成本 |
 |---|---|---|
 | **Ollama** | NVIDIA 走 CUDA、AMD 走 ROCm、Apple 走 Metal，Windows 与 Linux 走额外 GPU 支持（Vulkan） | 原生安装、包装完即用，本文全部实验的基础 |
-| **llama.cpp `llama-server`** | CPU、Apple Metal、Vulkan 等本地后端，提供 OpenAI 兼容的 HTTP 服务 | 要自行取二进制或编译、自管权重与量化参数；Ollama 底层的推理服务就是它 —— 实验三日志里那行 `llama-server started in 175.45 seconds` 出自这一层（实测） |
+| **llama.cpp `llama-server`** | CPU、Apple Metal、Vulkan 等本地后端，提供 OpenAI 兼容的 HTTP 服务 | 要自行取二进制或编译、自管权重与量化参数；Ollama 底层的推理服务就是它 —— 补充实验 2 日志里那行 `llama-server started in 175.45 seconds` 出自这一层（实测） |
 | **vLLM** | NVIDIA CUDA、AMD ROCm、Intel XPU、Apple Silicon；CPU 另有 Intel / AMD x86 等路径 | GPU 安装页要求 **OS: Linux**，并写明 “vLLM does not support Windows natively”，Windows 上需走 WSL2；Intel XPU 路径还要拉源码构建、安装 `vllm-xpu-kernels` 与 OneAPI 依赖 |
 | **TensorRT-LLM** | 官方 “Supported Hardware” 一节只列 NVIDIA GPU 架构（Blackwell / Hopper / Ada Lovelace / Ampere 等） | 需要 NVIDIA GPU，本机不满足 |
 | **TGI** | 官方 Intel 路线是 Intel Data Center GPU（Max1100 / Max1550）走 Docker 镜像；CPU 路线依赖 Intel Extension for PyTorch | 面向数据中心卡与服务器，不是消费级核显 |
@@ -1692,7 +1692,7 @@ LLM 会超时、会限流、会胡编，三者都不该直接变成用户看到�
   - [OpenVINO GenAI GitHub 仓库](https://github.com/openvinotoolkit/openvino.genai)
   - [Ollama GitHub 仓库](https://github.com/ollama/ollama)
   - [llama.cpp `llama-server`（OpenAI 兼容 HTTP 服务）](https://github.com/ggml-org/llama.cpp/tree/master/tools/server)
-  - [Hugging Face：OpenVINO/Qwen2.5-1.5B-instruct-int4-ov（实验二所用的 IR 模型）](https://huggingface.co/OpenVINO/Qwen2.5-1.5B-instruct-int4-ov)
+  - [Hugging Face：OpenVINO/Qwen2.5-1.5B-instruct-int4-ov（补充实验 1 所用的 IR 模型）](https://huggingface.co/OpenVINO/Qwen2.5-1.5B-instruct-int4-ov)
   - [Hugging Face：Qwen/Qwen3-8B（Ollama 侧的对比模型）](https://huggingface.co/Qwen/Qwen3-8B)
   - [Ollama 官方模型库：qwen3-coder:30b（架构、参数量与量化规格）](https://ollama.com/library/qwen3-coder:30b)
   - [Hugging Face：Qwen/Qwen3-Coder-30B-A3B-Instruct（MoE 结构与激活参数）](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct)
