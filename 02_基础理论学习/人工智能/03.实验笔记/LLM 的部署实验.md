@@ -1120,11 +1120,11 @@ uv run pytest -v
 
 **总体结论：** LLM 在系统设计中更适合作为一个**受约束、被监控、可回退的智能组件**，而不是系统逻辑的直接执行者。上面这些现象 —— 延迟、输出波动、幻觉、过度推断 —— 大多不是实现 bug，而是 “按概率分布生成” 这件事在工程上的自然投影；它们的严重程度可以调（确定性解码、受约束解码、提示词、检索增强都能压掉一部分），但无法靠某一个开关彻底关掉。工程设计的任务因此不是 “消灭不确定性”，而是分层处理：把能确定的部分（缓存、格式校验、schema 约束）确定下来，把不能确定的部分（语义正确性）交给验证、回退、降级与人工审核兜住。
 
-## 实验一：搭一套可一键复现的本地推理测试工程
+## 可一键复现的本地推理测试工程
 
-> [!NOTE] 关于补充实验的说明
+> [!NOTE] 关于补充内容的说明
 >
-> 接下来的这三个实验都是我们在 2026-11 添置新机器之后对这篇笔记补做的补充，其中最基础的、也最容易被忽略的工作是我们为这套补充实验配置的测试工程。也就是说，我们将实验过程中会用到的测试脚本、模型缓存与结果记录都固化在了 `examples/ollama_test_NPU` 这个独立小项目里，以便后面的实验可以共用同一套基础设施。
+> 本节内容以及后面的两个实验都是我在 2026-11 添置新机器之后对这篇笔记所做的补充，其中最基础的、也最容易被忽略的工作是我们为 LLM 的部署实验配置了一套可复现的测试工程。也就是说，我将实验过程中会用到的测试脚本、模型缓存与结果记录都固化在了 `examples/llm_backend_bench` 这个独立小项目里，以便后面的实验可以共用同一套基础设施。
 >
 > 为了确保这套补充实验是可以复现的，我们接下来会先花一点时间交代清楚这些实验所使用的软硬件环境与测试工程的项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。
 
@@ -1156,7 +1156,7 @@ uv run pytest -v
 > [!NOTE] 关于量化口径
 >
 > `OpenVINO/Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩** —— 只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；Ollama 侧的 `Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
-
+>
 > [!NOTE] 关于 Python 版本的选择
 >
 > OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
@@ -1164,11 +1164,11 @@ uv run pytest -v
 下面，让我们正式来为这套补充实验配置一套可复现的本地推理测试工程，它的整体目录结构应该大致如下：
 
 ```bash
-ollama_test_NPU
+llm_backend_bench
 ├── ov_bench.py           # OpenVINO：NPU / GPU / CPU 三设备
 ├── ollama_bench.py       # Ollama：CPU / iGPU(Vulkan) 两模式
 ├── parallel_bench.py     # Ollama：NUM_PARALLEL 并发扩展性压测
-├── run_all.ps1           # 一键全跑
+├── run_all.ps1           # 用于一键全跑的 PowerShell 脚本
 ├── requirements.txt      # Python 依赖说明
 ├── results/              # 每轮运行的原始 JSON + history.jsonl
 ├── models/               # 模型本地缓存（不入库）
@@ -1185,49 +1185,43 @@ ollama_test_NPU
 
 ### OpenVINO 侧：NPU 的两条硬约束
 
-另外，在正式动手编写测试脚本之前，我们还需要查阅一下 OpenVINO 官方文档，尤其要注意下面这两条关于 NPU 的约束说明（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
+在正式动手编写测试脚本之前，我们需要仔细查阅一下 OpenVINO 官方文档，尤其要注意下面这两条关于 NPU 的硬约束说明（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
 
-1. NPU 是随 Intel Core Ultra 一代引入的低功耗硬件单元，因此，**在执行实验之前需要系统已安装 NPU 驱动**（驱动版本要求与配置见 [OpenVINO Intel NPU 配置指南](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-npu.html)）；
-2. NPU 上的动态 shape 支持目前仍是 preview（实验性）特性，**只有 `Compiler-In-Plugin` 编译类型支持动态 shape**，`Compiler-In-Driver` 路径不支持；从 NPU40XX（Lunar Lake）平台起才提供该能力，并要求 Windows NPU 驱动的版本需在 32.0.100.4621 以上。
+1. NPU 是随 Intel Core Ultra 一代引入的低功耗硬件单元，因此，**在执行实验之前需要确保我们所在的操作系统中已安装了 NPU 驱动**（驱动版本要求与配置见 [OpenVINO Intel NPU 配置指南](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-npu.html)）；
+2. NPU 目前对动态 shape 特性的支持仍是 preview（实验性）的。换言之，**只有 `Compiler-In-Plugin` 编译类型支持动态 shape**，`Compiler-In-Driver` 路径不支持；从 NPU40XX（Lunar Lake）平台起才提供该能力，并要求 Windows NPU 驱动的版本需在 32.0.100.4621 以上。
 
-其中的第 2 条直接决定了我们测试脚本的写法。因为 LLM 的提示词长度天然是动态的，如果放任 shape 变化，NPU 会为每种长度组合各编译一份模型，首次加载可能拖到分钟级，看起来就像是被卡死了。关于这一点，《[OpenVINO 动态 shape 支持](https://docs.openvino.ai/2026/openvino-workflow/running-inference/model-input-output/dynamic-shapes.html)》这篇文档中的说法是：“每次新的尺寸到来都重新调用 `reshape()` 与 `compile_model()` 是极其耗时的（extremely time-consuming）”，并提示动态 shape 对性能与内存占用的影响取决于具体插件（CPU / GPU / NPU）与模型。所以脚本在 NPU 下把 shape 固定下来：
+其中的第 2 条直接决定了我们写测试脚本的方法。因为 LLM 的提示词长度天然是动态的，如果放任 shape 忽大忽小，NPU 会为每种长度的组合都编译一份模型，这可能会导致它的首次加载速度被拖慢到分钟级，看起来就像是被卡死了一样。关于这一点，《[OpenVINO 动态 shape 支持](https://docs.openvino.ai/2026/openvino-workflow/running-inference/model-input-output/dynamic-shapes.html)》这篇文档中是这样说的：“每次遇到新的 shape 都要重新调用 `reshape()` 与 `compile_model()`是极其耗时的（extremely time-consuming）”，并提示动态 shape 对性能与内存占用的影响取决于具体插件（CPU / GPU / NPU）与模型。所以我们在基于 NPU 编写测试脚本时需要先用如下设置把 shape 固定下来：
 
 ```python
 props["MAX_PROMPT_LEN"] = 1024      # 固定 prompt 长度上限
 props["MIN_RESPONSE_LEN"] = 128     # 固定最小生成长度
 ```
 
-这里还有一个容易踩的坑：**不要绕过 genai 直接调用 `core.compile_model(model, "NPU")`**。
+在这里，还有一个容易踩的坑需要注意：**不要绕过 genai 直接调用 `core.compile_model(model, "NPU")`**。OpenVINO 的 issue 仓库里就有人报告过这种写法会直接抛出 `to_shape was called on a dynamic shape`（见 [Issue #34617](https://github.com/openvinotoolkit/openvino/issues/34617)）；genai 的 `LLMPipeline`（[Python API 文档](https://docs.openvino.ai/2025/api/genai_api/_autosummary/openvino_genai.LLMPipeline.html)）会自行完成 reshape，必须走它；NPU 上的完整调用流程见 [OpenVINO GenAI 在 NPU 上的推理](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html)，Python 包本身见 [OpenVINO GenAI 仓库](https://github.com/openvinotoolkit/openvino.genai)。
 
-OpenVINO 的 issue 仓库里就有人报告过这种写法会直接抛出 `to_shape was called on a dynamic shape`（见 [Issue #34617](https://github.com/openvinotoolkit/openvino/issues/34617)）；genai 的 `LLMPipeline`（[Python API 文档](https://docs.openvino.ai/2025/api/genai_api/_autosummary/openvino_genai.LLMPipeline.html)）会自行完成 reshape，必须走它；NPU 上的完整调用流程见 [OpenVINO GenAI 在 NPU 上的推理](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html)，Python 包本身见 [OpenVINO GenAI 仓库](https://github.com/openvinotoolkit/openvino.genai)。
+### 实验复现与过程说明
 
-### 一键复现与过程留痕
-
-在 Windows 11 环境中，整套实验可以由项目中的 `run_all.ps1` 一键跑完，用户只需执行如下命令即可：
+在 Windows 11 环境中，我们在上述测试工程中为实验配置所有的测试都可以通过 `run_all.ps1` 这个 PowerShell 脚本一键跑完，具体要执行的命令如下：
 
 ```powershell
-cd examples/ollama_test_NPU
+cd examples/llm_backend_bench
 powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 ```
 
-它会依次执行 OpenVINO 的 NPU / GPU / CPU 三设备测试，以及 Ollama 的 CPU / iGPU 两模式测试，并把每次运行的摘要追加到 `results/history.jsonl`，完整输出如图 8 所示。
+该脚本会依次执行 OpenVINO 的 NPU / GPU / CPU 三设备测试，以及 Ollama 的 CPU / iGPU 两模式测试，并把每次运行的摘要追加到 `results/history.jsonl`，其执行效果如图 8 所示。
 
-![图8：run_all.ps1 一键跑完全部后端](./img/test_NPU_scripts.png)
+![图8：run_all.ps1的执行效果](./img/test_backend_scripts.png)
 
-**图 8**：run_all.ps1 一键跑完全部后端
+**图 8**：`run_all.ps1`的执行效果
 
-图 11 与图 8 是原始终端截图，未做任何修饰，以便逐项核对真实输出；图 1、图 9、图 10 则是重绘的结构示意图，负责交代整体链路、选型逻辑与两条推理链路的落点——两类图各司其职。
+上述测试的每一轮原始数据（环境信息、逐轮耗时、生成 token 数、显存占用）都会分别被保存到 `results/ov-*.json` 与 `results/ollama-*.json` 这两个文件中，图 8 中那些表格里的数字都来自这些文件，也可以按 `results/history.jsonl` 复现历史趋势。
 
-每一轮原始数据（环境信息、逐轮耗时、生成 token 数、显存占用）都会落盘为 `results/ov-*.json` 与 `results/ollama-*.json`，上面那些表格里的数字都来自这些文件，也可以按 `results/history.jsonl` 复现历史趋势。
-
-为了让这些数字和文档不脱节，这个工程还带了一套**离线自检**（`test_results_integrity.py`）：它校验 `results/*.json` 的结构与内部数值自洽（`tok_per_s` 与 `tokens / seconds` 是否吻合、均值是否等于逐轮平均），并用原始记录**复算**上表中的基线数值、与 README 逐项比对，最后确认两个 bench 脚本的命令行参数仍然可用。整个自检不需要 GPU / NPU / Ollama 服务，在工程目录下执行即可：
+为了让这些数字和文档不脱节，我们还在这个工程中设置了一个**离线自检程序**（`test_results_integrity.py`）：它校验 `results/*.json` 的结构与内部数值自洽（`tok_per_s` 与 `tokens / seconds` 是否吻合、均值是否等于逐轮平均），并用原始记录**复算**上表中的基线数值、与 README 逐项比对，最后确认两个 bench 脚本的命令行参数仍然可用。整个自检不需要 GPU / NPU / Ollama 服务，我们只需要在工程目录下执行如下命令即可：
 
 ```powershell
-cd examples/ollama_test_NPU
+cd examples/llm_backend_bench
 .venv\Scripts\python.exe -m pytest -q test_results_integrity.py
 ```
-
-当前为 28 条用例全部通过（2026-12-09 实测）；它与正文表格互为约束 —— 改了原始数据却忘了改表格，自检就会失败。
 
 ### 小结：这个实验踩过的坑
 
@@ -1258,7 +1252,7 @@ cd examples/ollama_test_NPU
 - **iGPU**：集成在处理器中的核显，走 Vulkan 后端即可被 llama.cpp 系框架调用；
 - **NPU**：专为推理设计的低功耗单元，需要专门的插件才能调度。
 
-本着科学的态度，我们不能靠直觉来判断它们在跑模型时实际存在着多少性能差距，于是就需要补做一次模型的部署和测试实验。本次实验编写的脚本及其得到的结果与踩过的坑都固化成了一个独立的小项目，存储在了这篇笔记所在目录下的 `examples/ollama_test_NPU` 这个子目录中（结构见实验一）；实验一的目录结构、NPU 工具链的硬约束、一键复现方式与踩过的坑都已交代。这里以这组实验为例，说明如何为本地模型选择算力后端，其整体选择路径如图 9 所示。
+本着科学的态度，我们不能靠直觉来判断它们在跑模型时实际存在着多少性能差距，于是就需要补做一次模型的部署和测试实验。本次实验编写的脚本及其得到的结果与踩过的坑都固化成了一个独立的小项目，存储在了这篇笔记所在目录下的 `examples/llm_backend_bench` 这个子目录中（结构见实验一）；实验一的目录结构、NPU 工具链的硬约束、一键复现方式与踩过的坑都已交代。这里以这组实验为例，说明如何为本地模型选择算力后端，其整体选择路径如图 9 所示。
 
 ![图9：本地模型推理后端的选择路径](./img/08-flowchart-inference-backend-selection.svg)
 
@@ -1600,7 +1594,7 @@ Ollama 的并发模型是 “排队制” 而非 “抢占制”：默认 `OLLAM
 
 #### 实测：`OLLAMA_NUM_PARALLEL` 到底能换来多少吞吐
 
-上面那句 “随 `NUM_PARALLEL × CONTEXT_LENGTH` 线性增长” 说的是**内存**，不是吞吐。为了看清后者，本文单独起了一套实例（端口 11500，不影响日常的 11434），模型 `llama3.2:3b`、`num_predict=128`、`temperature=0`、`OLLAMA_CONTEXT_LENGTH=4096`，CPU 与 iGPU 各测一遍，两次独立运行、每次三轮采样（每档 6 个样本），结果如表 12 所示。压测脚本已随笔记入库（`examples/ollama_test_NPU/parallel_bench.py`），原始数据在同目录的 `results/parallel-*.json`。
+上面那句 “随 `NUM_PARALLEL × CONTEXT_LENGTH` 线性增长” 说的是**内存**，不是吞吐。为了看清后者，本文单独起了一套实例（端口 11500，不影响日常的 11434），模型 `llama3.2:3b`、`num_predict=128`、`temperature=0`、`OLLAMA_CONTEXT_LENGTH=4096`，CPU 与 iGPU 各测一遍，两次独立运行、每次三轮采样（每档 6 个样本），结果如表 12 所示。压测脚本已随笔记入库（`examples/llm_backend_bench/parallel_bench.py`），原始数据在同目录的 `results/parallel-*.json`。
 
 |后端|`OLLAMA_NUM_PARALLEL`|单请求 tok/s（并发 1）|并发数 = `NUM_PARALLEL` 时的聚合 tok/s|扩展比|
 |---|---|---|---|---|
@@ -1620,7 +1614,7 @@ Ollama 的并发模型是 “排队制” 而非 “抢占制”：默认 `OLLAM
 3. **并发数超过 `NUM_PARALLEL` 就是纯排队。** 以 4 倍 `NUM_PARALLEL` 的并发压过去，总耗时是单请求的 3.7~7.9 倍（CPU 三档依次为 3.71 / 5.82 / 7.92，iGPU 为 3.92 / 4.47 / 5.46，两次运行的重合度很高），延迟随队列长度近似线性增长 —— 这就是 “排队制” 的直接代价，也是限流必须做在业务侧的原因。
 4. **小模型上同样看得出 iGPU 的优势。** `llama3.2:3b` 单请求 CPU 均值约 23~24 tok/s、iGPU 约 39 tok/s，约 1.7 倍；4 路并发时差距拉到 2.5 倍（49.6 → 122.7 tok/s）。⚠️ 顺带更正本文早期的一处数据：最初记录的 iGPU 单请求 16.2~16.6 tok/s 是在 Vulkan 后端尚未真正生效时测的（API 报告 `size_vram` 为 0，模型没有进显存），据此得出的 “小模型上看不出核显优势” 的结论并不成立；本次重测中 iGPU 的 `size_vram` 与 `size` 相等，说明模型已全量 offload。
 
-测量边界也交代一下：每档两个独立运行、共 6 个样本，prompt 固定在 20 个 token 上下，只测了一个 3B 模型，且用的是独立实例（`OLLAMA_CONTEXT_LENGTH=4096`，与日常的 16384 不同）。因此这组数字适合看趋势，不宜当作基准值。压测脚本已纳入 `examples/ollama_test_NPU/parallel_bench.py`，原始 JSON 在同目录的 `results/` 下，按同样配置即可复跑。
+测量边界也交代一下：每档两个独立运行、共 6 个样本，prompt 固定在 20 个 token 上下，只测了一个 3B 模型，且用的是独立实例（`OLLAMA_CONTEXT_LENGTH=4096`，与日常的 16384 不同）。因此这组数字适合看趋势，不宜当作基准值。压测脚本已纳入 `examples/llm_backend_bench/parallel_bench.py`，原始 JSON 在同目录的 `results/` 下，按同样配置即可复跑。
 
 ### 超时与熔断：把 “慢” 变成 “失败”
 

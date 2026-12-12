@@ -79,7 +79,7 @@
 
   <rect x="1140" y="326" width="340" height="430" rx="12" fill="#FFF8E8" stroke="#9A6FB0" stroke-width="3"/>
   <text x="1310" y="376" text-anchor="middle" font-size="28" font-weight="700" fill="#6B4423">④ 后端选型</text>
-  <text x="1310" y="406" text-anchor="middle" font-size="19" fill="#9A6FB0">examples/ollama_test_NPU</text>
+  <text x="1310" y="406" text-anchor="middle" font-size="19" fill="#9A6FB0">examples/llm_backend_bench</text>
   <text x="1310" y="470" text-anchor="middle" font-size="44" font-weight="700" fill="#9A6FB0">2 套后端</text>
   <line x1="1170" y1="496" x2="1450" y2="496" stroke="#D8C9A8" stroke-width="2" stroke-linecap="round"/>
   <circle cx="1174" cy="528" r="4" fill="#9A6FB0"/>
@@ -98,5 +98,5 @@
 
   <rect x="60" y="784" width="1420" height="96" rx="10" fill="#F5E0D0" stroke="#D97A47" stroke-width="2" stroke-dasharray="10,8"/>
   <text x="800" y="818" text-anchor="middle" font-size="24" font-weight="700" fill="#6B4423">结论：先让模型跑起来，再让它被程序调用，最后用数据决定它跑在哪块硬件上</text>
-  <text x="800" y="848" text-anchor="middle" font-size="20" fill="#6B4423">脚本位置：examples/llm_tests/（六类行为测试）· examples/ollama_test_NPU/（后端选型实测）</text>
+  <text x="800" y="848" text-anchor="middle" font-size="20" fill="#6B4423">脚本位置：examples/llm_tests/（六类行为测试）· examples/llm_backend_bench/（后端选型实测）</text>
 </svg>
