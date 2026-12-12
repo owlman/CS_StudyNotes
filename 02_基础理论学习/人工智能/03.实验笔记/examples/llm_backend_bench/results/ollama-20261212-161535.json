@@ -1,0 +1,104 @@
+{
+  "timestamp": "2026-12-12T16:14:03",
+  "engine": "ollama",
+  "model": "qwen3:8b",
+  "max_tokens": 128,
+  "prompt": "用一句话解释什么是 NPU（神经网络处理单元）。",
+  "env": {
+    "hostname": "asus-pc",
+    "os": "Windows 11",
+    "cpu": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+    "models_dir": "E:\\ollama"
+  },
+  "results": [
+    {
+      "mode": "cpu",
+      "label": "CPU（纯 CPU 后端）",
+      "on_gpu": false,
+      "size_gib": 7.54,
+      "size_vram_gib": 0.0,
+      "runs": [
+        {
+          "run": 1,
+          "wall_seconds": 13.079,
+          "load_seconds": 0.007,
+          "ttft_seconds": 0.107,
+          "prompt_tokens": 22,
+          "prefill_tok_per_s": 220.29,
+          "output_tokens": 128,
+          "gen_tok_per_s": 9.88
+        },
+        {
+          "run": 2,
+          "wall_seconds": 13.152,
+          "load_seconds": 0.007,
+          "ttft_seconds": 0.105,
+          "prompt_tokens": 22,
+          "prefill_tok_per_s": 222.85,
+          "output_tokens": 128,
+          "gen_tok_per_s": 9.83
+        },
+        {
+          "run": 3,
+          "wall_seconds": 12.978,
+          "load_seconds": 0.007,
+          "ttft_seconds": 0.108,
+          "prompt_tokens": 22,
+          "prefill_tok_per_s": 217.81,
+          "output_tokens": 128,
+          "gen_tok_per_s": 9.95
+        }
+      ],
+      "avg_gen_tok_per_s": 9.89,
+      "best_gen_tok_per_s": 9.95,
+      "worst_gen_tok_per_s": 9.83,
+      "stddev_gen_tok_per_s": 0.05,
+      "sample_output": ""
+    },
+    {
+      "mode": "igpu",
+      "label": "iGPU（Vulkan 后端）",
+      "on_gpu": true,
+      "size_gib": 7.19,
+      "size_vram_gib": 7.19,
+      "runs": [
+        {
+          "run": 1,
+          "wall_seconds": 6.959,
+          "load_seconds": 0.005,
+          "ttft_seconds": 0.064,
+          "prompt_tokens": 22,
+          "prefill_tok_per_s": 373.91,
+          "output_tokens": 128,
+          "gen_tok_per_s": 18.6
+        },
+        {
+          "run": 2,
+          "wall_seconds": 6.965,
+          "load_seconds": 0.006,
+          "ttft_seconds": 0.064,
+          "prompt_tokens": 22,
+          "prefill_tok_per_s": 379.34,
+          "output_tokens": 128,
+          "gen_tok_per_s": 18.58
+        },
+        {
+          "run": 3,
+          "wall_seconds": 6.966,
+          "load_seconds": 0.008,
+          "ttft_seconds": 0.067,
+          "prompt_tokens": 22,
+          "prefill_tok_per_s": 372.54,
+          "output_tokens": 128,
+          "gen_tok_per_s": 18.61
+        }
+      ],
+      "avg_gen_tok_per_s": 18.6,
+      "best_gen_tok_per_s": 18.61,
+      "worst_gen_tok_per_s": 18.58,
+      "stddev_gen_tok_per_s": 0.01,
+      "sample_output": ""
+    }
+  ],
+  "failures": []
+}
