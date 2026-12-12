@@ -1120,15 +1120,15 @@ uv run pytest -v
 
 **总体结论：** LLM 在系统设计中更适合作为一个**受约束、被监控、可回退的智能组件**，而不是系统逻辑的直接执行者。上面这些现象 —— 延迟、输出波动、幻觉、过度推断 —— 大多不是实现 bug，而是 “按概率分布生成” 这件事在工程上的自然投影；它们的严重程度可以调（确定性解码、受约束解码、提示词、检索增强都能压掉一部分），但无法靠某一个开关彻底关掉。工程设计的任务因此不是 “消灭不确定性”，而是分层处理：把能确定的部分（缓存、格式校验、schema 约束）确定下来，把不能确定的部分（语义正确性）交给验证、回退、降级与人工审核兜住。
 
-## 可一键复现的本地推理测试工程
+## 补充工作：搭建可复现的本地推理测试工程
 
 > [!NOTE] 关于补充内容的说明
 >
-> 本节内容以及后面的两个实验都是我在 2026-11 添置新机器之后对这篇笔记所做的补充，其中最基础的、也最容易被忽略的工作是我们为 LLM 的部署实验配置了一套可复现的测试工程。也就是说，我将实验过程中会用到的测试脚本、模型缓存与结果记录都固化在了 `examples/llm_backend_bench` 这个独立小项目里，以便后面的实验可以共用同一套基础设施。
+> 本节内容以及后面的两个实验都是我在 2026-11 添置新机器之后对这篇笔记所做的补充，其中最基础的、也最容易被忽略的工作是我们后面要进行的补充实验配置了一套可复现的测试工程。也就是说，我将实验过程中会用到的测试脚本、模型缓存与结果记录都固化在了一个名为 `llm_backend_bench` 这个独立小项目里，保存在了这篇笔记所在目录下的 `examples` 子目录下。
 >
-> 为了确保这套补充实验是可以复现的，我们接下来会先花一点时间交代清楚这些实验所使用的软硬件环境与测试工程的项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。
+> 为了确保后续补充实验的成果是可以复现的，我们在本节会先花一点时间交代清楚这些实验所使用的软硬件环境与测试工程的项目结构，再说明测 NPU 为什么只能换 OpenVINO、以及 NPU 上的两条硬约束，然后给出一键复现的方式与这一路上踩过的坑。
 
-现在，让我们言归正传，基于之前提到的实验目的，在这篇笔记中先后会用到四组不同的模型与框架组合，其具体情况如表 3 所示。
+现在，让我们言归正传，这篇笔记中先后用到了四组不同的模型与框架组合，我将其具体情况汇总到了表 3 中，并逐一做了说明。
 
 |对应章节|推理框架|模型|量化 / 规格|目标设备|数据位置|
 |---|---|---|---|---|---|
@@ -1140,7 +1140,7 @@ uv run pytest -v
 
 **表 3**：这篇笔记中涉及的模型、推理框架与目标设备对照
 
-在表 3 中，第一行对应的是我们在补充实验之前那批部署与测试工作，它所使用的就是我们在 2026-11 之前的软硬件环境；其余几行对应的是下面三个实验所用的模型，它们所依赖的软硬件环境见表 4（实测环境；各版本支持的操作系统与 Python 组合见 [OpenVINO 系统要求](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino/system-requirements.html)）：
+在表 3 中，第一行对应的是我们在本节内容之前所作的那部分模型部署与测试工作，它所使用的是我在 2026-11 之前使用的软硬件环境；其余几行对应的是后面几个实验工作，它们所依赖的软硬件环境见表 4（实测环境；各版本支持的操作系统与 Python 组合见 [OpenVINO 系统要求](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino/system-requirements.html)）：
 
 |项目|内容|
 |---|---|
@@ -1156,7 +1156,9 @@ uv run pytest -v
 > [!NOTE] 关于量化口径
 >
 > `OpenVINO/Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩** —— 只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；Ollama 侧的 `Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
->
+
+除量化口径之外，Python 解释器的版本也同样会改变实验数字的可比性，因此也需要在动手前交代清楚。
+
 > [!NOTE] 关于 Python 版本的选择
 >
 > OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
@@ -1175,7 +1177,7 @@ llm_backend_bench
 └── .venv/                # Python 3.14 虚拟环境（不入库）
 ```
 
-在这个测试工程中，我们主要用到了 OpenVINO 和 Ollama 这两种模型推理框架。下面，让我们先从 OpenVINO 开始介绍。
+在这个测试工程中，我们主要用到了 OpenVINO 和 Ollama 这两种模型推理框架，下面先从 OpenVINO 开始。
 
 ### 为什么测 NPU 只能用 OpenVINO
 
@@ -1190,7 +1192,7 @@ llm_backend_bench
 1. NPU 是随 Intel Core Ultra 一代引入的低功耗硬件单元，因此，**在执行实验之前需要确保我们所在的操作系统中已安装了 NPU 驱动**（驱动版本要求与配置见 [OpenVINO Intel NPU 配置指南](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-npu.html)）；
 2. NPU 目前对动态 shape 特性的支持仍是 preview（实验性）的。换言之，**只有 `Compiler-In-Plugin` 编译类型支持动态 shape**，`Compiler-In-Driver` 路径不支持；从 NPU40XX（Lunar Lake）平台起才提供该能力，并要求 Windows NPU 驱动的版本需在 32.0.100.4621 以上。
 
-其中的第 2 条直接决定了我们写测试脚本的方法。因为 LLM 的提示词长度天然是动态的，如果放任 shape 忽大忽小，NPU 会为每种长度的组合都编译一份模型，这可能会导致它的首次加载速度被拖慢到分钟级，看起来就像是被卡死了一样。关于这一点，《[OpenVINO 动态 shape 支持](https://docs.openvino.ai/2026/openvino-workflow/running-inference/model-input-output/dynamic-shapes.html)》这篇文档中是这样说的：“每次遇到新的 shape 都要重新调用 `reshape()` 与 `compile_model()`是极其耗时的（extremely time-consuming）”，并提示动态 shape 对性能与内存占用的影响取决于具体插件（CPU / GPU / NPU）与模型。所以我们在基于 NPU 编写测试脚本时需要先用如下设置把 shape 固定下来：
+其中的第 2 条直接决定了我们写测试脚本的方法。因为 LLM 的提示词长度天然是动态的，如果放任 shape 忽大忽小，NPU 会为每种长度的组合都编译一份模型，这可能会导致它的首次加载速度被拖慢到分钟级，看起来就像是被卡死了一样。关于这一点，《[OpenVINO 动态 shape 支持](https://docs.openvino.ai/2026/openvino-workflow/running-inference/model-input-output/dynamic-shapes.html)》这篇文档中是这样说的：“每次遇到新的 shape 都要重新调用 `reshape()` 与 `compile_model()` 是极其耗时的（extremely time-consuming）”，并提示动态 shape 对性能与内存占用的影响取决于具体插件（CPU / GPU / NPU）与模型。所以我们在基于 NPU 编写测试脚本时需要先用如下设置把 shape 固定下来：
 
 ```python
 props["MAX_PROMPT_LEN"] = 1024      # 固定 prompt 长度上限
@@ -1210,9 +1212,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 
 该脚本会依次执行 OpenVINO 的 NPU / GPU / CPU 三设备测试，以及 Ollama 的 CPU / iGPU 两模式测试，并把每次运行的摘要追加到 `results/history.jsonl`，其执行效果如图 8 所示。
 
-![图8：run_all.ps1的执行效果](./img/test_backend_scripts.png)
+![图8：run_all.ps1 的执行效果](./img/test_backend_scripts.png)
 
-**图 8**：`run_all.ps1`的执行效果
+**图 8**：`run_all.ps1` 的执行效果
 
 上述测试的每一轮原始数据（环境信息、逐轮耗时、生成 token 数、显存占用）都会分别被保存到 `results/ov-*.json` 与 `results/ollama-*.json` 这两个文件中，图 8 中那些表格里的数字都来自这些文件，也可以按 `results/history.jsonl` 复现历史趋势。
 
@@ -1223,9 +1225,9 @@ cd examples/llm_backend_bench
 .venv\Scripts\python.exe -m pytest -q test_results_integrity.py
 ```
 
-### 小结：这个实验踩过的坑
+### 小结：这个工程踩过的坑
 
-这个实验真正花时间的地方，其实不在写脚本，而在于排掉一个个与模型无关的干扰项，汇总如表 5 所示：
+这个测试工程真正值得花时间的地方，其实不在考虑如何编写脚本，而在于如何想方设法地排掉一个个与模型无关的干扰项，我们现将其汇总到表 5 中，并附上解决方法。
 
 |症状|原因|解法|
 |---|---|---|
@@ -1238,11 +1240,11 @@ cd examples/llm_backend_bench
 |tok/s 低得离谱（低于 2）|tokenizer 计数写错|`encode(...).input_ids` 是 Tensor，长度必须用 `.get_size()` 取，不能用 `len()`|
 |PowerShell 脚本报 “字符串缺少终止符” 之类的怪错|`.ps1` 存成了 UTF-8 无 BOM，中文被按 ANSI 解码|存成 UTF-8 with BOM|
 
-**表 5**：实验过程中遇到的典型问题与解法
+**表 5**：这个测试工程中遇到的典型问题与解法
 
-其中第一条与本文前面 “局域网部署的一个坑” 其实是同一个病根：**代理是一个无声的干扰源**。`requests` 走代理时表现为 502，`httpx` 走代理时则直接抛出 `ImportError`—— 同一个环境变量，两种完全不同的错误长相。
+在表 5 中，第一条记录的与之前提到的 “局域网部署的一个坑” 指向的是同一个病根：**代理是一个无声的干扰源**。`requests` 走代理时表现为 502，`httpx` 走代理时则直接抛出 `ImportError`。
 
-## 实验二：NPU / iGPU / CPU 三方推理后端选型实测
+## 补充实验 1：NPU / iGPU / CPU 三方推理后端选型实测
 
 在之前的实验中，模型的部署与测试都是围绕 Ollama 本身的应用来展开的，我们在该过程中一直有意地回避了一个问题：**模型更适合跑在哪种计算单元上？** 2026-11 添置的那台带 NPU 的计算机，正好让这个问题有了实测的机会，于是补做了这次完整的推理后端选型测试。
 
@@ -1276,7 +1278,7 @@ cd examples/llm_backend_bench
 
 固定参数为模型 `OpenVINO/Qwen2.5-1.5B-instruct-int4-ov`（该 IR 模型由 Qwen2.5 系列转换而来，见 [HF 模型卡](https://huggingface.co/OpenVINO/Qwen2.5-1.5B-instruct-int4-ov)，底座说明见 [Qwen2.5 Technical Report](https://arxiv.org/abs/2412.15115)），每次独立运行内部采样 3 轮（`--runs 3 --warmups 1 --max-tokens 128`）。
 
-整组实验一共做了 4 次独立运行，结果如表 6 所示：
+表 6 汇总的是同一组实验里 2026-11-16 ~ 11-18 的 4 次独立运行（`results/` 里该模型现有的记录总数与取舍口径见表 6 下方的说明），结果如表 6 所示：
 
 |设备|均值 tok/s（端到端）|极差|最好 / 最差|编译耗时（s）|来源|
 |---|---|---|---|---|---|
@@ -1289,6 +1291,8 @@ cd examples/llm_backend_bench
 > [!NOTE] 数据口径与来源
 >
 > 表中吞吐全部为本机实测，原始记录落在 `results/ov-*.json` 与 `results/history.jsonl` 里。“均值” 是 4 次独立运行各自的平均值再取平均；本表的 “均值 tok/s（端到端）” 是 prefill 与 decode 混在一起的生成吞吐，表 7、表 8 的同名列则是纯 decode 吞吐，两者不是同一个口径、不能直接横向比较（定义见后文 “指标口径” 一节）；“极差” 是这 4 个值中最大值与最小值之差；“最好 / 最差” 取自同一组 4 次独立运行；“编译耗时（s）” 取最近一次运行的实测值。
+>
+> 原始记录目前共 14 份 `results/ov-*.json`。表 6 只计入 2026-11-16 ~ 11-18 的 4 份（Python 3.14 环境），其余 10 份分三类用途：Python 3.12 环境的 6 份里，2 份（`ov-20261115-142352`、`ov-20261115-142428`）是下文 “换解释器” 对照用的基线，3 份的单次生成长度只有 32 / 32 / 16 token、采样轮次为 1 轮，另 1 份是另一个模型 `OpenVINO/Qwen3-1.7B-int4-ov`（配套工程 README 的 B 组）；剩下 4 份是 2026-12-12 的复测批次，与表 6 同模型同口径，均值为 GPU 57.61 / CPU 44.60 / NPU 23.78 tok/s（与表 6 相差不超过 2.3%），若一并计入则 8 次运行的合并均值为 GPU 57.41 / CPU 45.12 / NPU 23.93，结论方向不变。
 >
 > 官方文档并没有提供同模型、同硬件、同量化条件下的 tok/s 对照数据，所以这里没有 “官方基准” 一列可对标——官方文档只用于行为与参数说明（如 `OLLAMA_NUM_PARALLEL` 等）；[OpenVINO 性能基准](https://docs.openvino.ai/2026/about-openvino/performance-benchmarks.html) 列的是官方口径下的设备与模型组合，与本文的对照并不重叠。
 
@@ -1311,7 +1315,7 @@ cd examples/llm_backend_bench
 
 另外，这组数据本身还暴露出两个与 LLM 无关的差异。其一是解释器与依赖环境：同一份代码在 Python 3.12 环境下测得 GPU 41.43 / CPU 36.10 tok/s。
 
-换到 3.14 的虚拟环境后，测到的数值一致高于 3.12 那一组：GPU 41.43 → 57.21 tok/s（+38.1%），CPU 36.10 → 45.65 tok/s（+26.4%）。但这个提升幅度不能当作稳定结论。3.12 侧与表 6 同口径（128 token × 3 轮）的运行其实留有 **3 份**：13:36 那次测得 GPU 54.83 / CPU 38.95，14:23 那次测得 GPU 41.43 / CPU 36.10，14:24 那次测得 NPU 22.80 —— 上面这组百分比取的是偏低的后一次。改用 3.12 侧两次同口径运行的均值（GPU 48.13 / CPU 37.53），差距收窄到 +18.9% / +21.6%；NPU 只有一次同口径运行，对应 +5.6%（24.08 vs 22.80）。3.14 侧也不是 4 次同条件：11-17 那次机器上还同时跑着别的任务，整体偏低。`results/` 里另外三份 3.12 记录（`ov-20261115-142323`、`ov-20261115-142530`、`ov-20261115-142558`）的单次生成长度只有 32 / 32 / 16 token、采样轮次为 1 轮，与后续口径不同，不参与对比。OpenVINO 版本号相同，因此差异可能来自 Python 与依赖环境本身，也可能掺着运行条件的变化；具体归因本文没有拆开验证，这里仅作为现象记录。OpenVINO 版本号相同，因此差异可能来自 Python 与依赖环境本身，也可能掺着运行条件的变化；具体归因本文没有拆开验证，这里仅作为现象记录。
+换到 3.14 的虚拟环境后，测到的数值一致高于 3.12 那一组：GPU 41.43 → 57.21 tok/s（+38.1%），CPU 36.10 → 45.65 tok/s（+26.4%），NPU 22.80 → 24.08 tok/s（+5.6%）。但这个提升幅度不能当作稳定结论：3.12 侧与表 6 同模型同口径（`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov`、128 token × 3 轮）的运行实际只有 1 次 —— `ov-20261115-142352` 给出 GPU 41.43 / CPU 36.10，`ov-20261115-142428` 给出 NPU 22.80，都是单点对照，撑不起区间；同一天的 `ov-20261115-133612` 测得 GPU 54.83 / CPU 38.95，但它跑的是另一个模型 `OpenVINO/Qwen3-1.7B-int4-ov`（配套工程 README 的 B 组），与 3.14 侧的表 6 不是同一个模型，拿它算百分比就是跨模型比较。3.14 侧也不是 4 次同条件：11-17 那次机器上还同时跑着别的任务，整体偏低。`results/` 里另外三份 3.12 记录（`ov-20261115-142323`、`ov-20261115-142530`、`ov-20261115-142558`）的单次生成长度只有 32 / 32 / 16 token、采样轮次为 1 轮，与后续口径不同，不参与对比。OpenVINO 版本号相同，因此差异可能来自 Python 与依赖环境本身，也可能掺着运行条件的变化；具体归因本文没有拆开验证，这里仅作为现象记录。
 
 其二是机器负载：4 次独立运行横跨 11-16 到 11-18，GPU 分别为 57.61 / 59.73 / 52.37 / 59.12 tok/s，CPU 为 46.45 / 47.31 / 41.18 / 47.65 tok/s —— 11-17 那一次整体偏低，原因是当时机器上同时还跑着别的任务。
 
@@ -1323,7 +1327,7 @@ cd examples/llm_backend_bench
 
 Ollama 那边能测的只有 CPU 与 iGPU。为了让集显与 CPU 的差距能被压出来，模型换成了更大的 `qwen3:8b`（Q4_K_M，约 5.2 GB，模型卡见 [HF：Qwen/Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B)；各量化格式在体积与速度上的取舍见 [llama.cpp 量化工具说明](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md)）。
 
-同样做了 4 次独立运行、每次内部采样 3 轮，结果如表 7 所示：
+与表 6 同一时间窗的 4 次独立运行、每次内部采样 3 轮（`results/` 里该模型共有 10 份记录，取舍口径见下方注），结果如表 7 所示：
 
 |模式|均值 tok/s（decode）|极差|最好 / 最差|是否进显存|来源|
 |---|---|---|---|---|---|
@@ -1336,7 +1340,7 @@ Ollama 那边能测的只有 CPU 与 iGPU。为了让集显与 CPU 的差距能�
 
 > [!NOTE] 口径说明
 >
-> `results/` 目录里 `qwen3:8b` 一共留有 6 份结果记录，表 7 只计入了后 4 份（2026-11-16 ~ 11-18）。被排除的 2026-11-15 两份属于早期试跑：单次生成长度分别只有 64 与 16 token、采样轮次为 2 轮与 1 轮（后续固定为 128 token × 3 轮），模型体积记录也不一致（`size` 为 5.53 / 5.19 GiB，而计入的四份为 8.45 / 7.81 GiB，显存占用则是 7.67~7.81 GiB），因此不与后续数据同口径。若把全部 6 份一起复算，CPU 均值会变成 9.89 tok/s、iGPU 均值 17.38 tok/s。
+> `results/` 目录里 `qwen3:8b` 一共留有 10 份结果记录（另有 1 份 `qwen3-coder:30b` 记录，对应表 8），表 7 只计入了 2026-11-16 ~ 11-18 的 4 份。被排除的 6 份分两类：2026-11-15 两份属于早期试跑，单次生成长度分别只有 64 与 16 token、采样轮次为 2 轮与 1 轮（后续固定为 128 token × 3 轮），模型体积记录也不一致（`size` 为 5.53 / 5.19 GiB，而计入的四份为 8.45 / 7.81 GiB，显存占用则是 7.67~7.81 GiB）；2026-12-12 的 4 份是复测批次，吞吐与计入批次吻合（均值 CPU 9.87 / iGPU 18.43 tok/s），但 `size` 记为 7.54 / 7.19 GiB，与计入批次的模型体积口径不同、来源未查清，因此不并入表 7 的均值。若把 10 份 `qwen3:8b` 一起复算，CPU 均值会变成 9.88 tok/s、iGPU 均值 17.80 tok/s。
 
 这里有一个关键的操作细节：Ollama 决定使用哪块设备是在**服务启动时**由环境变量决定的，运行期无法切换。默认情况下它会直接放弃集显，服务日志里会打印：
 
@@ -1362,12 +1366,12 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
    Ollama 没有 NPU 后端，OpenVINO 虽然能跑，但要求固定 shape、对模型有适配要求，且动态 shape 至今仍是 preview 特性 —— 想用上 NPU，代价是换框架、锁参数。相比之下，iGPU 只需加一个启动时环境变量，就能把 `qwen3:8b` 从 9.90 tok/s 提到 18.30 tok/s（表 7 的 4 次独立运行均值，接近翻倍）。所以在这台机器上做日常推理，应当先吃掉这一档性价比最高的算力，再权衡要不要为 NPU 付工具链成本。
 
 2. **换后端就要连环境一起换。**
-   同一份 OpenVINO 代码在 3.12 与 3.14 环境下测到的差距会随基线取法摆动：3.12 侧同口径的两次运行分别给出 GPU +4.3% ~ +38.1%、CPU +17.2% ~ +26.4%（NPU 只有一次同口径运行，+5.6%），3.14 侧又是 4 次均值、其中一次机器上还跑着别的任务，区间里还混着轮间漂移，只能作为现象记录，这提醒我们：做性能对比时，“控制变量” 不只是固定模型与参数，解释器与依赖版本同样是变量。
+   同一份 OpenVINO 代码在 3.12 与 3.14 环境下测到的差距会随基线取法摆动：3.12 侧与表 6 同模型同口径的运行只有 1 次，对应 GPU +38.1%、CPU +26.4%、NPU +5.6%，是单点对照而不是区间；换一份不同模型（`OpenVINO/Qwen3-1.7B-int4-ov`）的 3.12 记录来当基线，同一组数字会变成 GPU +4.3%、CPU +17.2%，但那已经不是同模型的比较；3.14 侧又是 4 次均值、其中一次机器上还跑着别的任务，区间里还混着轮间漂移，只能作为现象记录。这提醒我们：做性能对比时，“控制变量” 不只是固定模型与参数，模型版本与解释器、依赖版本同样是变量。
 
 3. **跑得慢经常不是模型的问题。**
    冷编译、代理、端口冲突、UTF-8 BOM、tokenizer 计数 —— 这些与模型能力无关的因素，往往比模型本身更能决定最终看到的那个数字。这也正是我们之前坚持把 “部署链路” 与 “模型行为” 分开测试的原因：**只有先把干扰项清干净，模型的行为边界才是可信的。**
 
-## 实验三：在 32GB 共享内存的核显机器上跑 30B 级代码模型
+## 补充实验 2：在 32GB 共享内存的核显机器上跑 30B 级代码模型
 
 实验二已经回答了 “在这台带 NPU 的机器上，NPU / iGPU / CPU 该怎么选”，接下来要回答的是另一个问题：**这台机器到底能扛多大的模型？** 为此我们在 2026-12 又补做了一组实验，机器还是 2026-11 采购的那台 —— Intel Core Ultra 7 258V（Lunar Lake），配 Intel Arc 140V iGPU 与 32GB LPDDR5X 内存，**没有独立显卡**。由于 Ollama 没有 NPU 推理后端（这一点在实验一里已经说明），本组实验只在 CPU 与 iGPU 之间做选择，测的不是 “哪个后端更快”，而是 “内存还够不够装下模型”。更关键的是，32GB 内存是 CPU 与 iGPU 共享的同一块物理内存。这意味着，如果要在这台计算机上部署模型，那么模型权重、KV cache、Windows 本身、以及正在开的 IDE 全都要从这里头分，这决定了问题的答案不是显卡的性能，而是这台机器能分配多少内存给模型做推理。
 
@@ -1403,7 +1407,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 
 > [!NOTE] 需要说明的是，这里说的是在实验设备上选择模型时的**评估顺序**，不是 “MoE 在无独显设备上必然优于 dense” 的结论：MoE 是否真的更快，还取决于推理框架对 MoE 的实现质量、专家权重能否完全驻留显存、以及路由与调度开销能否被摊销（关于这一点，我们稍后会详细介绍）。
 
-基于上述分析，我们最终将这次实验要部署的目标模型确定为`qwen3-coder:30b`，即 Qwen3-Coder-30B-A3B。它的总参数 30.5B，实际激活 3.3B、128 个专家中每 token 激活 8 个（见 [HF 模型卡](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct) 与 [Microsoft Foundry 模型目录](https://ai.azure.com/catalog/models/qwen--qwen3-coder-30b-a3b-instruct)），Ollama 仓库中该 tag 的架构标注为 `qwen3moe`；至于量化后的体积，有三个常见口径：官方模型库页面标 19 GB、本机 `ollama list` 显示 18 GB、API 返回 `size` 18.28 GiB，三者只是 GB/GiB 与统计范围不同，量级一致（见 [Ollama 官方模型库](https://ollama.com/library/qwen3-coder:30b)）。
+基于上述分析，我们最终将这次实验要部署的目标模型确定为 `qwen3-coder:30b`，即 Qwen3-Coder-30B-A3B。它的总参数 30.5B，实际激活 3.3B、128 个专家中每 token 激活 8 个（见 [HF 模型卡](https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct) 与 [Microsoft Foundry 模型目录](https://ai.azure.com/catalog/models/qwen--qwen3-coder-30b-a3b-instruct)），Ollama 仓库中该 tag 的架构标注为 `qwen3moe`；至于量化后的体积，有三个常见口径：官方模型库页面标 19 GB、本机 `ollama list` 显示 18 GB、API 返回 `size` 18.28 GiB，三者只是 GB/GiB 与统计范围不同，量级一致（见 [Ollama 官方模型库](https://ollama.com/library/qwen3-coder:30b)）。
 
 另外，对于实验的对照组，我们的选择也很自然：就是此前已在同一台机器上测试过的 `qwen3:8b`（dense，8B，5.2 GB）。不过两者在架构、规模与训练目标上都不一样，这组对照只能提供一个方向性的观察。关于这一点，我们稍后会做更为详细的分析。
 
