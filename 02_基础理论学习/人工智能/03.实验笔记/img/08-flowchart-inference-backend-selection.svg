@@ -62,5 +62,5 @@
   <rect x="90" y="748" width="1420" height="102" rx="10" fill="#F5E0D0" stroke="#D97A47" stroke-width="2" stroke-dasharray="10,8"/>
   <text x="800" y="784" text-anchor="middle" font-size="24" font-weight="700" fill="#6B4423">结论：没有“最强”后端，只有与场景匹配的后端</text>
   <text x="800" y="816" text-anchor="middle" font-size="21" fill="#6B4423">低功耗常驻 → NPU；追求吞吐 → iGPU；兼容与兜底 → CPU</text>
-  <text x="800" y="842" text-anchor="middle" font-size="20" fill="#8A6A4F">数值口径：OpenVINO 侧取表 5 的 4 次独立运行均值；Ollama 侧见表 6</text>
+  <text x="800" y="842" text-anchor="middle" font-size="20" fill="#8A6A4F">数值口径：OpenVINO 侧取表 6 的 4 次独立运行均值；Ollama 侧见表 7</text>
 </svg>
