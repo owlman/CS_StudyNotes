@@ -51,6 +51,8 @@ python ov_bench.py --device all      # stderr 会先打一行 [venv] 已切换�
 
 `run_all.ps1` 同理：`-Python` 未指定时自动用 `.venv\Scripts\python.exe`，找不到就报错并给出建立命令。
 
+Linux / macOS 用同名的 `run_all.sh`（参数从 PowerShell 风格改成 GNU 长选项）：`--python` 未指定时自动用 `.venv/bin/python`，找不到同样报错并给出建立命令。脚本只依赖 bash，不依赖 PowerShell。
+
 > 主版本切换方式（一次性，已完成）：把 `%LOCALAPPDATA%\Python\bin`（uv 的 shim 目录）
 > 提到用户 PATH 最前。原 Python 3.12 仍在 PATH 中，`py -3.12` 随时可调。
 
@@ -92,6 +94,21 @@ python ollama_bench.py --model qwen3:8b --runs 3
 
 # 3) 一键全跑 + 打印历史汇总
 powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
+```
+
+Linux / macOS 的等价写法：
+
+```bash
+cd examples/llm_backend_bench
+
+# 1) OpenVINO：NPU + GPU + CPU 一次跑完
+python ov_bench.py --device all
+
+# 2) Ollama：CPU vs iGPU（自动起隔离实例，不干扰日常的 11434）
+python ollama_bench.py --model qwen3:8b --runs 3
+
+# 3) 一键全跑 + 打印历史汇总
+./run_all.sh
 ```
 
 结果统一落在 `results/`，控制台同时打印一张表。
@@ -321,7 +338,9 @@ iGPU 侧两次的聚合速率均值差在 1.5% 以内，因此上表的扩展比
 
 ---
 
-## 七、`run_all.ps1` —— 一键全跑
+## 七、`run_all.ps1` / `run_all.sh` —— 一键全跑
+
+### 7.1 Windows：PowerShell 版
 
 ```powershell
 # 默认：OpenVINO 三设备 + Ollama 两模式
@@ -344,6 +363,45 @@ powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 |`-MaxTokens`|`128`|每轮生成上限|
 |`-SkipOllama`|—|跳过 Ollama 部分|
 |`-SkipNpu`|—|OpenVINO 只用 `GPU,CPU`|
+
+### 7.2 Linux / macOS：bash 版
+
+`run_all.sh` 与 PowerShell 版逐项对齐，参数改成长选项：
+
+```bash
+# 默认：OpenVINO 三设备 + Ollama 两模式
+./run_all.sh
+
+# 常用组合
+./run_all.sh --skip-npu                        # 跳过 NPU（不想等编译）
+./run_all.sh --skip-ollama                     # 只测 OpenVINO
+./run_all.sh --runs 5 --max-tokens 512         # 更严谨的长输出测试
+./run_all.sh --ov-model OpenVINO/Qwen3-1.7B-int4-ov --skip-npu
+./run_all.sh --ollama-model qwen2.5:14b
+```
+
+|参数|默认|说明|
+|---|---|---|
+|`--python`|`.venv/bin/python`（自动探测）|指定解释器；不传就用项目虚拟环境|
+|`--ov-model`|`OpenVINO/Qwen2.5-1.5B-instruct-int4-ov`|OpenVINO 模型|
+|`--ollama-model`|`qwen3:8b`|Ollama 模型|
+|`--runs`|`3`|轮数|
+|`--max-tokens`|`128`|每轮生成上限|
+|`--skip-ollama`|—|跳过 Ollama 部分|
+|`--skip-npu`|—|OpenVINO 只用 `GPU,CPU`|
+|`-h` / `--help`|—|打印用法|
+
+两版行为一致的几处细节：
+
+- 解释器优先级都是「显式指定 > 项目 `.venv` > 报错并给出建立命令」；
+- 都在起进程前清掉 `ALL_PROXY` / `all_proxy`（socks 代理会让 httpx 抛 `socksio ImportError`）；
+- 都用**项目自己的解释器**解析 `results/history.jsonl`（不依赖 `jq`）；
+- 某一步返回非零退出码时，**不中断**后续步骤，最后统一以退出码 1 收尾。
+
+Linux 上的两点差异：
+
+- venv 路径是 `.venv/bin/python`（Windows 是 `.venv\Scripts\python.exe`），建环境用 `uv venv --python 3.14 .venv` + `uv pip install --python .venv/bin/python -r requirements.txt`；
+- NPU 依赖 Linux 侧的 Intel NPU 驱动，驱动缺失时用 `--skip-npu` 只跑 `GPU,CPU`。
 
 跑完会打印累计历史：
 
@@ -416,6 +474,8 @@ python ollama_bench.py --model qwen2.5:14b --runs 3
 |输出全是 `<think>...</think>`，正文被截断|Qwen3 默认开思考|脚本已自动加 `/no_think`；想保留思考加 `--think` 并把 `--max-tokens` 调大|
 |tok/s 低得离谱（<2）|tokenizer 计数写错|`encode(...).input_ids` 是 Tensor，必须用 `.get_size()`，不是 `len()`|
 |PowerShell 脚本报 `The string is missing the terminator` 之类怪错|`.ps1` 存成了 UTF-8 **无 BOM**，中文被按 ANSI 解码|存成 **UTF-8 with BOM**|
+|`run_all.sh` 报 `未找到虚拟环境: .../.venv/bin/python`|Linux 上还没建 venv（Windows 上的 `.venv` 不能直接拷过去）|`uv venv --python 3.14 .venv` + `uv pip install --python .venv/bin/python -r requirements.txt`|
+|Linux 上 `找不到 ollama.exe`|ollama 没装或不在 PATH|装好 ollama 并保证 `which ollama` 有输出；或给 `--ollama /path/to/ollama`|
 |长任务日志只留一个 `^C`|父进程被终止，CTRL_C_EVENT 打到了子进程|用 `Start-Process cmd.exe -WindowStyle Hidden`（独立 console）|
 |`error: unrecognized arguments: --modes cpu igpu ...`|脚本 `import ollama_bench` 时，后者自己的 `_ensure_venv()` 用**它自己的** `__file__` 重新 `execv`，把本脚本的 CLI 参数换成了 `ollama_bench.py` 的参数|在 `from ollama_bench import ...` **之前**先调用本脚本自己的 `_ensure_venv()`，让重新 exec 时带上本脚本的 `__file__` 与 `sys.argv`|
 |并发压测首轮报 `ConnectionResetError: [WinError 10054]`|新起的 `ollama serve` 进程与端口探测之间存在竞态，请求打到还没完全就绪的实例上|看 JSON 里的 `failures` 字段确认是环境问题而非脚本问题；重跑一次即可（`results/parallel-20261210-142135.json` 就是这么留下的）|
@@ -461,7 +521,8 @@ llm_backend_bench/
 ├── ov_bench.py           # OpenVINO：NPU / GPU / CPU
 ├── ollama_bench.py       # Ollama：CPU / iGPU(Vulkan)
 ├── parallel_bench.py     # Ollama：NUM_PARALLEL 并发扩展性压测
-├── run_all.ps1           # 一键全跑（UTF-8 with BOM）
+├── run_all.ps1           # 一键全跑（Windows，UTF-8 with BOM）
+├── run_all.sh            # 一键全跑（Linux / macOS，bash 长选项）
 ├── test_results_integrity.py # 离线自检：results/ 与 README 基线是否一致（pytest）
 ├── requirements.txt
 ├── requirements-dev.txt # 自检依赖（pytest）

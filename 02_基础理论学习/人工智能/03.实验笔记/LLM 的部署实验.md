@@ -1164,7 +1164,8 @@ llm_backend_bench
 ├── ov_bench.py           # OpenVINO：NPU / GPU / CPU 三设备
 ├── ollama_bench.py       # Ollama：CPU / iGPU(Vulkan) 两模式
 ├── parallel_bench.py     # Ollama：NUM_PARALLEL 并发扩展性压测
-├── run_all.ps1           # 用于一键全跑的 PowerShell 脚本
+├── run_all.ps1           # 用于一键全跑的 PowerShell 脚本（Windows）
+├── run_all.sh            # 用于一键全跑的 bash 脚本（Linux / macOS）
 ├── requirements.txt      # Python 依赖说明
 ├── results/              # 每轮运行的原始 JSON + history.jsonl
 ├── models/               # 模型本地缓存（不入库）
@@ -1204,7 +1205,14 @@ cd examples/llm_backend_bench
 powershell -NoProfile -ExecutionPolicy Bypass -File run_all.ps1
 ```
 
-该脚本会依次执行 OpenVINO 的 NPU / GPU / CPU 三设备测试，以及 Ollama 的 CPU / iGPU 两模式测试，并把每次运行的摘要追加到 `results/history.jsonl`，其执行效果如图 8 所示。
+当然了，这个测试工程同样可以在 Linux 下运行，我们为此专门准备了相应的 `run_all.sh` 脚本，参数从 PowerShell 风格改成 GNU 长选项（`-SkipNpu` 对应 `--skip-npu`，`-Python` 对应 `--python`），但行为完全对齐：解释器优先级、代理变量清理、历史汇总的打印方式都一致。该脚本的执行命令如下：
+
+```bash
+cd examples/llm_backend_bench
+./run_all.sh
+```
+
+上述脚本会依次执行 OpenVINO 的 NPU / GPU / CPU 三设备测试，以及 Ollama 的 CPU / iGPU 两模式测试，并把每次运行的摘要追加到 `results/history.jsonl`，其执行效果如图 8 所示。
 
 ![图8：run_all.ps1 的执行效果](./img/test_backend_scripts.png)
 
