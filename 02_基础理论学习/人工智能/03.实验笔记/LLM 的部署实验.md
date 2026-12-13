@@ -2,7 +2,7 @@
 title: LLM 的部署实验
 author: 凌杰
 date: 2026-01-31
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [LLM本地部署, Ollama, OpenVINO, NPU]
 categories: [基础理论学习, 人工智能]
 ---
@@ -1120,7 +1120,7 @@ uv run pytest -v
 
 **总体结论：** LLM 在系统设计中更适合作为一个**受约束、被监控、可回退的智能组件**，而不是系统逻辑的直接执行者。上面这些现象 —— 延迟、输出波动、幻觉、过度推断 —— 大多不是实现 bug，而是 “按概率分布生成” 这件事在工程上的自然投影；它们的严重程度可以调（确定性解码、受约束解码、提示词、检索增强都能压掉一部分），但无法靠某一个开关彻底关掉。工程设计的任务因此不是 “消灭不确定性”，而是分层处理：把能确定的部分（缓存、格式校验、schema 约束）确定下来，把不能确定的部分（语义正确性）交给验证、回退、降级与人工审核兜住。
 
-## 补充工作：搭建可复现的本地推理测试工程
+## 补充工作：为模型部署实验搭建可复现的测试工程
 
 > [!NOTE] 关于补充内容的说明
 >
@@ -1153,17 +1153,11 @@ uv run pytest -v
 
 **表 4**：补充实验所用的软硬件环境
 
-> [!NOTE] 关于量化口径
->
-> `OpenVINO/Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩** —— 只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；Ollama 侧的 `Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
+除了软硬件环境之外，模型的量化口径也是这个测试工程必须要先交代清楚的一个问题。在 OpenVINO 侧，`Qwen2.5-1.5B-instruct-int4-ov` 用的是 **int4 权重压缩**，这意味着，该模型只把权重压到 4 bit，计算时再展开参与运算，激活仍按 [精度控制](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/precision-control.html) 指定的执行精度（如 f16）处理，机制见 [OpenVINO 4-bit 权重量化](https://docs.openvino.ai/2026/openvino-workflow/model-optimization-guide/weight-compression/4-bit-weight-quantization.html)；在 Ollama 侧，`Q4_K_M` 属于 GGUF 的 k-quant 家族，工具链完全不同。两边都落到 “4 bit 权重”，但压缩对象、反量化时机与运行时精度都不是一回事，因此表 6 与表 7 的 tok/s 只能各自纵向比较，不能横向对比。
 
-除量化口径之外，Python 解释器的版本也同样会改变实验数字的可比性，因此也需要在动手前交代清楚。
+最后，让我们再来交代一下这个测试工程所使用的 Python 版本，它也同样会改变后续实验成果的参考价值。OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
 
-> [!NOTE] 关于 Python 版本的选择
->
-> OpenVINO 2026.4.1 的 wheel 只发布到 `cp314`（可在 [PyPI 的 openvino 包页面](https://pypi.org/project/openvino/) 核对 wheel 标签），而本机默认的 `python` 已经是 3.15，因此项目固定使用 3.14 并把解释器锁在项目自己的 `.venv` 里，以免换个终端环境就装不上依赖（安装方式见 [OpenVINO pip 安装指南](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-pip.html)，`openvino` 与 `openvino-genai` 的版本对应见 [依赖安装说明](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/genai-dependencies.html)）。
-
-下面，让我们正式来为这套补充实验配置一套可复现的本地推理测试工程，它的整体目录结构应该大致如下：
+在交代完上述约定之后，我们接下来就可以正式开始为后面的模型部署实验搭建可复现的测试工程了。首先，它的整体目录结构应该大致如下：
 
 ```bash
 llm_backend_bench
@@ -1177,7 +1171,7 @@ llm_backend_bench
 └── .venv/                # Python 3.14 虚拟环境（不入库）
 ```
 
-在这个测试工程中，我们主要用到了 OpenVINO 和 Ollama 这两种模型推理框架，下面先从 OpenVINO 开始。
+在这个测试工程中，我们主要用到了 OpenVINO 和 Ollama 这两种模型推理框架，其中，关于在 Ollama 这一侧编写测试脚本的方法，我们之前已经做过介绍了，这里就不再赘述了，下面主要来介绍一下在 OpenVINO 这一侧编写测试脚本时要注意的相关问题。
 
 ### 为什么测 NPU 只能用 OpenVINO
 
@@ -1185,7 +1179,7 @@ llm_backend_bench
 
 归根结底，**想测 NPU，只能换 OpenVINO GenAI；想看 Ollama 自身的调优收益，就只能在 CPU 与 iGPU 之间比较。** 这也是我们在这个配套工程中将相关测试拆成两个独立脚本、而不是写成一个 “通用工具” 的原因（GenAI 侧的推理入口与最小示例见 [OpenVINO GenAI 推理指南](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai.html)）。
 
-### OpenVINO 侧：NPU 的两条硬约束
+### OpenVINO 侧关于 NPU 的硬约束
 
 在正式动手编写测试脚本之前，我们需要仔细查阅一下 OpenVINO 官方文档，尤其要注意下面这两条关于 NPU 的硬约束说明（见 [OpenVINO NPU Device 文档](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)）。
 
@@ -1201,7 +1195,7 @@ props["MIN_RESPONSE_LEN"] = 128     # 固定最小生成长度
 
 在这里，还有一个容易踩的坑需要注意：**不要绕过 genai 直接调用 `core.compile_model(model, "NPU")`**。OpenVINO 的 issue 仓库里就有人报告过这种写法会直接抛出 `to_shape was called on a dynamic shape`（见 [Issue #34617](https://github.com/openvinotoolkit/openvino/issues/34617)）；genai 的 `LLMPipeline`（[Python API 文档](https://docs.openvino.ai/2025/api/genai_api/_autosummary/openvino_genai.LLMPipeline.html)）会自行完成 reshape，必须走它；NPU 上的完整调用流程见 [OpenVINO GenAI 在 NPU 上的推理](https://docs.openvino.ai/2026/openvino-workflow-generative/inference-with-genai/inference-with-genai-on-npu.html)，Python 包本身见 [OpenVINO GenAI 仓库](https://github.com/openvinotoolkit/openvino.genai)。
 
-### 实验复现与过程说明
+### 测试方法及相关说明
 
 在 Windows 11 环境中，我们在上述测试工程中为实验配置所有的测试都可以通过 `run_all.ps1` 这个 PowerShell 脚本一键跑完，具体要执行的命令如下：
 
