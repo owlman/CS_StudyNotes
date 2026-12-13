@@ -1212,7 +1212,7 @@ cd examples/llm_backend_bench
 ./run_all.sh
 ```
 
-上述脚本会依次执行 OpenVINO 的 NPU / GPU / CPU 三设备测试，以及 Ollama 的 CPU / iGPU 两模式测试，并把每次运行的摘要追加到 `results/history.jsonl`，其执行效果如图 8 所示。
+上述两个一键脚本的行为一致，都会依次执行 OpenVINO 的 NPU / GPU / CPU 三设备测试，以及 Ollama 的 CPU / iGPU 两模式测试，并把每次运行的摘要追加到 `results/history.jsonl`，其执行效果如图 8 所示。
 
 ![图8：run_all.ps1 的执行效果](./img/test_backend_scripts.png)
 
