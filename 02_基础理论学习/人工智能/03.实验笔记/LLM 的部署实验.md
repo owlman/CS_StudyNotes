@@ -1417,29 +1417,27 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 - **规模与训练目标不同**：Qwen3-Coder-30B-A3B 是 code-instruct 的 30B 级模型，Qwen3-8B 是通用 instruct 的 8B 模型。两者的输出分布不一样，前者的代码类输出常常更长、更少提前终止，decode 阶段的负荷并不对等。
 - **采样口径与运行条件不同**：针对 Qwen3-8B 的测试是 4 次独立运行 × 每次 3 轮、上下文使用默认值；而针对 Qwen3-Coder-30B-A3B 的这一测试是单次运行内 3 轮、上下文后来调到 16384。更关键的是，Qwen3-Coder-30B-A3B 这组测试在 `--max-tokens 128` 的限制下实际只生成了 31 个 token（模型自行结束），而 Qwen3-8B 那组测试生成了 128 个 token。很显然，Qwen3-Coder-30B-A3B 模型处理短序列的 KV cache 更小、固定开销摊得更薄，decode 阶段的 tok/s 天然偏乐观。
 
-正是基于上述这些分析，本次实验的实测结果只能被定位为**工程观察**：在我当前所在的软硬件环境及测试条件下，Qwen3-Coder-30B-A3B 的实测生成速度超过 Qwen3-8B。这说明总参数量并不能单独决定实际推理速度，激活参数量及推理后端实现也是重要因素；但它不足以构成 “MoE 架构性能优于 dense 架构” 的因果证明。
-
-在日常运行的 11434 端口上复测（模型已在内存中），实际生成速率 26.27 tok/s，与上表吻合。
+正是基于上述这些分析，本次实验的实测结果只能被定位为**工程观察**：在我当前所在的软硬件环境及测试条件下，Qwen3-Coder-30B-A3B 的实测生成速度超过 Qwen3-8B。这至少说明了模型的总参数量并不能单独决定它的实际推理速度，单 token 的激活参数量，以及推理后端的实现也是重要的影响因素，但这并不足以构成 “MoE 架构性能优于 dense 架构” 的因果证明。
 
 ### 工具调用与接口兼容性
 
-作为要接进日常编程流程的模型，除了 “会写代码” 还得 “会调工具”。用 Ollama 的 `/api/chat` 传入两个函数定义（`read_file`、`grep`），模型正确产出了工具调用：
+值得一提的是，Qwen3-Coder-30B-A3B 要真正接进日常编程流程，除了 “会写代码” 还得 “会调工具”。在本次实验中，我用 Ollama 的 `/api/chat` 传入两个函数定义（`read_file`、`grep`），实测结果显示该模型可以正确地产出工具调用指令，具体如下。
 
 ```json
 {"tool_calls":[{"id":"call_4u0kjb6v","function":{"name":"grep","arguments":{"pat":"def main"}}}]}
 ```
 
-此外 `POST /v1/chat/completions` 的 OpenAI 兼容端点也正常工作（接口约定见 [OpenAI 兼容接口文档](https://docs.ollama.com/api/openai-compatibility)，带 `Authorization: Bearer ollama` 头），这一点对编辑器插件（如 Continue、Cline）很关键 —— 它们默认走 OpenAI 协议。
+此外 `POST /v1/chat/completions` 的 OpenAI 兼容端点也正常工作（接口约定见 [OpenAI 兼容接口文档](https://docs.ollama.com/api/openai-compatibility)，带 `Authorization: Bearer ollama` 头），这一点对编辑器插件（如 Continue、Cline）很关键，因为它们通常默认走 OpenAI 协议。
 
 ### 内存账：32GB 共享内存里能装下什么
 
-谈 “占多少内存” 之前，先把这台机器的内存分成三块，混在一起算没有意义：
+在分析模型的内存占用情况之前，我们需要先把这台机器上的内存使用划分成如下三个部分，因为将它们混在一起算是没有意义的：
 
 - **模型权重占用**：Q4_K_M 下 16~18 GiB（即上面 `size` / `size_vram` 那两个口径），只要模型常驻，这部分就一直在。
-- **KV cache**：与上下文长度线性相关。按后文 “指标口径” 一节的推算，30B 模型在 256K 上下文下要 24 GiB，压到 16K 只要 1.5 GiB —— 同一个模型、同一份权重，只动这一个旋钮，内存账差出 20 GiB 以上。
+- **KV cache**：与上下文长度线性相关。按后文 “指标口径” 一节的推算，Qwen3-Coder-30B-A3B 模型在 256K 上下文下要 24 GiB，压到 16K 只要 1.5 GiB —— 同一个模型、同一份权重，只动这一个旋钮，内存账差出 20 GiB 以上。
 - **运行时缓冲与系统占用**：compute buffer、Vulkan 中转缓冲、Windows 本身，以及日常开着的 IDE 与浏览器。31.49 GiB 扣掉前两项，剩下的才是它们的地盘。
 
-30B 模型能跑起来，不代表跑起来之后系统还很好用。实测过程中最惊险的一幕发生在第一次调用时：
+不过，Qwen3-Coder-30B-A3B 模型能在机器上跑起来是一回事，在它跑起来之后，机器的操作系统还能被流畅使用是另一回事。本次实验过程中最惊险的一幕发生在第一次调用时，其情况如表 9 所示。
 
 |状态|系统可用内存|现象|
 |---|---|---|
@@ -1452,7 +1450,7 @@ dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1
 >
 > 表中数字取自 Windows 任务管理器的 “内存” 面板。界面把单位标成 “GB”，实际数值是二进制单位 GiB（1 GiB = 2³⁰ 字节），全文统一按 GiB 记。
 
-根因是上下文长度。这台机器上运行的 Ollama 是**桌面版（带 UI 的 `ollama app`）**，它的上下文长度存在 SQLite 的设置表里，实测初始值为 **262144**（256K）：
+产生上述现象的根本原因在于模型的上下文长度。这台机器上运行的 Ollama 是**桌面版（带 UI 的 `ollama app`）**，它的上下文长度存在 SQLite 的设置表里，实测初始值为 **262144**（256K）：
 
 ```sql
 -- %LOCALAPPDATA%\Ollama\db.sqlite
@@ -1462,22 +1460,21 @@ select context_length, models from settings;
 
 这与前文 “落在 4k 一档” 并不矛盾：命令行走的是按显存分档算出的默认值 —— 服务启动日志里记的是 `msg="vram-based default context" total_vram="18.0 GiB" default_num_ctx=4096`（纯 CPU 实例则记 `total_vram="0 B"`），两者都没到 23 GiB 那一档；桌面版把 `db.sqlite` 里的显式值随启动参数交给 runner，覆盖了这个默认。
 
-256K 上下文的 KV cache 配上 30B 模型，会把 32GB 内存彻底吃干 —— 系统被迫换页，于是出现了 “模型明明在显卡上，速度却只有 1.74 tok/s” 的怪象。**这个数字比纯 CPU 还慢 10 倍**，如果当时不去查内存占用，很容易误判成 “30B 模型跑不动”。
+256K 上下文的 KV cache 配上 Qwen3-Coder-30B-A3B 模型，会把 32GB 内存彻底吃干 —— 系统被迫换页，于是出现了 “模型明明在显卡上，速度却只有 1.74 tok/s” 的怪象。**这个数字比纯 CPU 还慢 10 倍**，如果当时不去查内存占用，很容易误判成 “当前机器跑不动 Qwen3-Coder-30B-A3B 模型”。要想解决这个问题，我们需要修改一下 Ollama 的上下文长度设置，具体方法有两个：
 
-改法有两处，缺一不可：
+1. **环境变量**：`OLLAMA_CONTEXT_LENGTH`，对命令行直接起的 `ollama serve` 生效。
 
-```powershell
-# 1) 环境变量（对命令行直接起的 ollama serve 生效）
-[Environment]::SetEnvironmentVariable("OLLAMA_CONTEXT_LENGTH","16384","User")
+    ```powershell
+    [Environment]::SetEnvironmentVariable("OLLAMA_CONTEXT_LENGTH","16384","User")
+    ```
 
-# 2) 桌面版 UI 的设置项（存在 db.sqlite 里，环境变量管不到它）
-```
+2. **桌面版 UI 的设置项**：`db.sqlite` 里的 `settings.context_length`，对桌面版 `ollama app` 生效。
 
-```sql
-update settings set context_length = 16384;
-```
+    ```sql
+    update settings set context_length = 16384;
+    ```
 
-改完后需要**重启 Ollama 应用**（设置在启动时读取），模型常驻时系统可用内存回到可接受水平，热请求速率恢复到 26.27 tok/s。
+需要说明的是，本机运行的是桌面版，实际只需改第 2 条。因为 Ollama 的桌面版只认 `db.sqlite` 里的这一项设置，环境变量管不到它；第 1 条一并列出，是为了兼顾以命令行方式启动 `ollama serve` 的场景。另外，我们在改完之后，务必要记得**重启 Ollama 应用**（因为该设置只在启动时被读取），模型常驻时系统可用内存回到可接受水平，热请求速率也随之恢复到表 8 中 iGPU 后端的水平。
 
 ### 小结：这次实验带来的判断
 
@@ -1485,7 +1482,7 @@ update settings set context_length = 16384;
 
 2. **但内存账必须先算清楚。** 32GB 共享内存下，18 GB 权重 + 256K 上下文 = 系统被吃干。**上下文长度是这里最关键的一个旋钮**，它比模型选择本身更能决定会不会遇到 “慢得像不能用” 的体验。
 
-3. **桌面版 Ollama 的设置藏在数据库里。** 改 `OLLAMA_CONTEXT_LENGTH` 环境变量对它无效，必须同时改 `db.sqlite` 的 `settings.context_length`，并且重启应用 —— 这是本次实验中最隐蔽的一个坑。
+3. **桌面版 Ollama 的设置藏在数据库里。** 改 `OLLAMA_CONTEXT_LENGTH` 环境变量对它无效，只能改 `db.sqlite` 的 `settings.context_length`，并且重启应用 —— 这是本次实验中最隐蔽的一个坑。
 
 ## 指标口径：这篇笔记测了哪些、没测哪些
 
