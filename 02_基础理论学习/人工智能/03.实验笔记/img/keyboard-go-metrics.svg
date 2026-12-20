@@ -5,12 +5,12 @@
 
   <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
     <rect x="50" y="88" width="270" height="130" rx="14" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
-    <text x="185" y="145" text-anchor="start" x="72" font-size="38" font-weight="700" fill="#1e3a8a">152 项</text>
+    <text x="72" y="145" text-anchor="start" font-size="38" font-weight="700" fill="#1e3a8a">152 项</text>
     <text x="72" y="185" font-size="16" fill="#1e40af">自动化测试全部通过</text>
 
     <rect x="345" y="88" width="270" height="130" rx="14" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
     <text x="367" y="145" font-size="38" font-weight="700" fill="#14532d">27 例</text>
-    <text x="367" y="185" font-size="16" fill="#166534">独立 JSON 规则用例全过</text>
+    <text x="367" y="185" font-size="16" fill="#166534">外置 JSON 规则用例全过</text>
 
     <rect x="640" y="88" width="270" height="130" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
     <text x="662" y="145" font-size="38" font-weight="700" fill="#78350f">0 个</text>
