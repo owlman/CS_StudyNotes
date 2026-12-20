@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title">
+  <title id="title">对局状态机</title>
+  <rect width="960" height="480" rx="18" fill="#f8fafc"/>
+  <text x="480" y="50" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="700" fill="#0f172a">对局状态机</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16">
+    <rect x="40" y="130" width="130" height="58" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+    <text x="105" y="165" text-anchor="middle" font-weight="700" fill="#334155">IDLE</text>
+
+    <rect x="240" y="130" width="170" height="58" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+    <text x="325" y="165" text-anchor="middle" font-weight="700" fill="#1e3a8a">HUMAN_TURN</text>
+
+    <rect x="480" y="130" width="160" height="58" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text x="560" y="165" text-anchor="middle" font-weight="700" fill="#92400e">VALIDATING</text>
+
+    <rect x="710" y="130" width="190" height="58" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="805" y="165" text-anchor="middle" font-weight="700" fill="#5b21b6">AI_THINKING</text>
+
+    <rect x="320" y="350" width="190" height="58" rx="12" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="415" y="385" text-anchor="middle" font-weight="700" fill="#991b1b">GAME_OVER</text>
+
+    <g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M170 159 L238 159"/>
+      <path d="M410 159 L478 159"/>
+      <path d="M640 159 L708 159"/>
+      <path d="M805 188 C805 250 360 250 325 192"/>
+      <path d="M560 188 C560 285 430 300 380 350"/>
+    </g>
+    <g fill="#334155" font-size="14">
+      <text x="456" y="145" text-anchor="middle">Enter</text>
+      <text x="672" y="145" text-anchor="middle">合法</text>
+      <text x="575" y="245">AI 应手后返回</text>
+      <text x="520" y="318">连续 Pass 或认输</text>
+    </g>
+    <path d="M560 188 C480 230 300 230 240 172" stroke="#dc2626" stroke-width="2.2" fill="none" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+    <text x="392" y="228" text-anchor="middle" font-size="14" fill="#b91c1c">非法：保持回合</text>
+
+    <rect x="200" y="296" width="650" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="525" y="319" text-anchor="middle" font-size="14" fill="#475569">AI 思考期间禁用人类落子，但窗口重绘、菜单操作与退出保持可用</text>
+  </g>
+</svg>
