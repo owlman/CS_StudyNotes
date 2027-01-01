@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900"
+     font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
+  <title>开源许可证的义务光谱：从公有领域到网络著佐权</title>
+  <desc>从左到右依次为公有领域、宽松型许可证、弱著佐权、强著佐权与网络著佐权，使用者的义务逐渐加重，对衍生作品的开放要求逐渐增强。</desc>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#D97A47"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#F5E6C8"/>
+
+  <text x="800" y="64" font-size="42" font-weight="700" fill="#6B4423" text-anchor="middle">开源许可证的义务光谱</text>
+  <line x1="560" y1="86" x2="1040" y2="86" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="800" y="118" font-size="22" fill="#8B6F47" text-anchor="middle">越往右，使用者承担的义务越重，对衍生作品的开放要求也越强</text>
+
+  <!-- ① 公有领域 -->
+  <rect x="60" y="155" width="276" height="450" rx="14" fill="#FFF8E8" stroke="#8A7355" stroke-width="3"/>
+  <text x="78" y="196" font-size="16" font-weight="700" fill="#8A7355">① 公有领域 / 公共授权</text>
+  <text x="78" y="236" font-size="19" font-weight="700" fill="#6B4423">CC0 · Unlicense</text>
+  <line x1="78" y1="252" x2="318" y2="252" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="78" y="284" font-size="16" font-weight="700" fill="#8A7355">义务：几乎无</text>
+  <text x="78" y="318" font-size="15" fill="#6B4423">不要求署名或保留声明</text>
+  <text x="78" y="344" font-size="15" fill="#6B4423">接近公有领域，但各法域</text>
+  <text x="78" y="370" font-size="15" fill="#6B4423">对放弃著作权的效力不一</text>
+  <rect x="78" y="486" width="240" height="84" rx="8" fill="#F5E6C8" stroke="#D9CBB0" stroke-width="2"/>
+  <text x="92" y="520" font-size="14" fill="#7A6A55">例：CC0 数据集</text>
+  <text x="92" y="546" font-size="14" fill="#7A6A55">Unlicense 开源项目</text>
+
+  <!-- ② 宽松型 -->
+  <rect x="361" y="155" width="276" height="450" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+  <text x="379" y="196" font-size="16" font-weight="700" fill="#5A8AAA">② 宽松型（Permissive）</text>
+  <text x="379" y="236" font-size="19" font-weight="700" fill="#6B4423">MIT · BSD 2/3</text>
+  <text x="379" y="262" font-size="19" font-weight="700" fill="#6B4423">Apache 2.0</text>
+  <line x1="379" y1="278" x2="619" y2="278" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="379" y="308" font-size="16" font-weight="700" fill="#5A8AAA">义务：保留声明</text>
+  <text x="379" y="340" font-size="15" fill="#6B4423">保留版权声明与许可声明</text>
+  <text x="379" y="366" font-size="15" fill="#6B4423">允许闭源再分发</text>
+  <text x="379" y="392" font-size="15" fill="#6B4423">无需开源修改后的代码</text>
+  <text x="379" y="418" font-size="15" fill="#6B4423">Apache 2.0 含专利授权条款</text>
+  <rect x="379" y="486" width="240" height="84" rx="8" fill="#F5E6C8" stroke="#D9CBB0" stroke-width="2"/>
+  <text x="393" y="520" font-size="14" fill="#7A6A55">例：Kubernetes</text>
+  <text x="393" y="546" font-size="14" fill="#7A6A55">Go · React</text>
+
+  <!-- ③ 弱著佐权 -->
+  <rect x="662" y="155" width="276" height="450" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
+  <text x="680" y="196" font-size="16" font-weight="700" fill="#7A8C6F">③ 弱著佐权（Weak Copyleft）</text>
+  <text x="680" y="236" font-size="19" font-weight="700" fill="#6B4423">MPL 2.0 · LGPLv3</text>
+  <line x1="680" y1="252" x2="920" y2="252" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="680" y="284" font-size="16" font-weight="700" fill="#7A8C6F">义务：边界内开源</text>
+  <text x="680" y="318" font-size="15" fill="#6B4423">MPL：被覆盖文件须保持 MPL</text>
+  <text x="680" y="344" font-size="15" fill="#6B4423">LGPL：库的修改须保持 LGPL</text>
+  <text x="680" y="370" font-size="15" fill="#6B4423">动态链接使用库时可以闭源</text>
+  <text x="680" y="396" font-size="15" fill="#6B4423">其余代码可用其他许可证</text>
+  <rect x="680" y="486" width="240" height="84" rx="8" fill="#F5E6C8" stroke="#D9CBB0" stroke-width="2"/>
+  <text x="694" y="520" font-size="14" fill="#7A6A55">例：Firefox（MPL 2.0）</text>
+  <text x="694" y="546" font-size="14" fill="#7A6A55">Qt 开源版（LGPLv3）</text>
+
+  <!-- ④ 强著佐权 -->
+  <rect x="963" y="155" width="276" height="450" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+  <text x="981" y="196" font-size="16" font-weight="700" fill="#D97A47">④ 强著佐权（Strong Copyleft）</text>
+  <text x="981" y="236" font-size="19" font-weight="700" fill="#6B4423">GPLv2 · GPLv3</text>
+  <line x1="981" y1="252" x2="1221" y2="252" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="981" y="284" font-size="16" font-weight="700" fill="#D97A47">义务：整体开源</text>
+  <text x="981" y="318" font-size="15" fill="#6B4423">衍生作品整体须以 GPL 发布</text>
+  <text x="981" y="344" font-size="15" fill="#6B4423">分发二进制须提供对应源码</text>
+  <text x="981" y="370" font-size="15" fill="#6B4423">不得对使用者附加额外限制</text>
+  <text x="981" y="396" font-size="15" fill="#6B4423">GPLv2-only 与 GPLv3 不兼容</text>
+  <rect x="981" y="486" width="240" height="84" rx="8" fill="#F5E6C8" stroke="#D9CBB0" stroke-width="2"/>
+  <text x="995" y="520" font-size="14" fill="#7A6A55">例：Linux 内核</text>
+  <text x="995" y="546" font-size="14" fill="#7A6A55">（GPLv2-only）</text>
+
+  <!-- ⑤ 网络著佐权 -->
+  <rect x="1264" y="155" width="276" height="450" rx="14" fill="#FFF8E8" stroke="#B4592A" stroke-width="3"/>
+  <text x="1282" y="196" font-size="16" font-weight="700" fill="#B4592A">⑤ 网络著佐权（AGPL）</text>
+  <text x="1282" y="236" font-size="19" font-weight="700" fill="#6B4423">AGPLv3</text>
+  <line x1="1282" y1="252" x2="1522" y2="252" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="1282" y="284" font-size="16" font-weight="700" fill="#B4592A">义务：覆盖网络服务</text>
+  <text x="1282" y="318" font-size="15" fill="#6B4423">包含 GPLv3 的全部义务</text>
+  <text x="1282" y="344" font-size="15" fill="#6B4423">网络提供服务也须提供源码</text>
+  <text x="1282" y="370" font-size="15" fill="#6B4423">弥补 GPL 在 SaaS 场景空白</text>
+  <text x="1282" y="396" font-size="15" fill="#6B4423">GPLv3 代码可与 AGPLv3 组合</text>
+  <rect x="1282" y="486" width="240" height="84" rx="8" fill="#F5E6C8" stroke="#D9CBB0" stroke-width="2"/>
+  <text x="1296" y="520" font-size="14" fill="#7A6A55">例：Nextcloud</text>
+  <text x="1296" y="546" font-size="14" fill="#7A6A55">Grafana</text>
+
+  <!-- 义务强度箭头 -->
+  <text x="70" y="632" font-size="18" fill="#7A6A55">义务更轻（使用限制更少）</text>
+  <text x="1530" y="632" font-size="18" fill="#7A6A55" text-anchor="end">义务更重（开放要求更多）</text>
+  <line x1="72" y1="652" x2="1528" y2="652" stroke="#D97A47" stroke-width="3" stroke-linecap="round"
+        marker-start="url(#arw)" marker-end="url(#arw)"/>
+
+  <text x="800" y="732" font-size="20" font-weight="700" fill="#6B4423" text-anchor="middle">从左到右：公有领域 → 宽松型 → 弱著佐权 → 强著佐权 → 网络著佐权</text>
+  <text x="800" y="774" font-size="17" fill="#8A7355" text-anchor="middle">注：义务为概括性说明，具体条款以许可证原文为准；Apache 2.0 与 GPLv3 兼容，但与 GPLv2 不兼容。</text>
+</svg>

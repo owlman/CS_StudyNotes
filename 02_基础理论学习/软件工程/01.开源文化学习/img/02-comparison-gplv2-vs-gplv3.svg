@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900"
+     font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
+  <title>GPLv2 与 GPLv3 条款差异对照</title>
+  <desc>左右对比 GPLv2 与 GPLv3 的主要条款，并在底部给出两个版本的兼容性速记。</desc>
+  <rect width="1600" height="900" fill="#F5E6C8"/>
+
+  <text x="800" y="64" font-size="42" font-weight="700" fill="#6B4423" text-anchor="middle">GPLv2 与 GPLv3：两代著佐权的差异</text>
+  <line x1="480" y1="86" x2="1120" y2="86" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="800" y="118" font-size="22" fill="#8B6F47" text-anchor="middle">GPLv3 并未推翻 GPLv2，而是回应专利、硬件锁定与网络服务带来的新问题</text>
+
+  <!-- 分隔线与 VS 徽标 -->
+  <line x1="800" y1="170" x2="800" y2="565" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="10,8"/>
+  <circle cx="800" cy="365" r="36" fill="#F5E6C8" stroke="#D97A47" stroke-width="3"/>
+  <text x="800" y="373" font-size="22" font-weight="700" fill="#D97A47" text-anchor="middle">VS</text>
+
+  <!-- 左：GPLv2 -->
+  <rect x="60" y="155" width="700" height="420" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+  <text x="90" y="200" font-size="26" font-weight="700" fill="#3F6486">GPLv2 · 1991</text>
+  <text x="90" y="230" font-size="16" fill="#7A6A55">奠定著佐权的基本框架</text>
+  <line x1="90" y1="246" x2="730" y2="246" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="90" y="286" font-size="18" fill="#6B4423">· 分发二进制时须提供对应源码</text>
+  <text x="90" y="322" font-size="18" fill="#6B4423">· 衍生作品须以相同许可证发布</text>
+  <text x="90" y="358" font-size="18" fill="#6B4423">· 无明示的专利授权条款</text>
+  <text x="90" y="394" font-size="18" fill="#6B4423">· 未禁止硬件锁定（Tivoization）</text>
+  <text x="90" y="430" font-size="18" fill="#6B4423">· 与 GPLv3 不兼容（GPLv2-only）</text>
+  <text x="90" y="466" font-size="18" fill="#6B4423">· SPDX：GPL-2.0-only / GPL-2.0-or-later</text>
+  <text x="90" y="534" font-size="16" fill="#7A6A55">典型项目：Linux 内核（GPLv2-only）</text>
+
+  <!-- 右：GPLv3 -->
+  <rect x="840" y="155" width="700" height="420" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+  <text x="870" y="200" font-size="26" font-weight="700" fill="#B4592A">GPLv3 · 2007</text>
+  <text x="870" y="230" font-size="16" fill="#7A6A55">补强专利、反锁定与网络时代的漏洞</text>
+  <line x1="870" y1="246" x2="1510" y2="246" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="870" y="286" font-size="18" fill="#6B4423">· 第 6 节：用户产品须提供安装信息</text>
+  <text x="870" y="322" font-size="18" fill="#6B4423">· 第 3 节：反规避条款</text>
+  <text x="870" y="358" font-size="18" fill="#6B4423">· 第 11 节：明示专利授权与专利报复</text>
+  <text x="870" y="394" font-size="18" fill="#6B4423">· 第 13 节：可与 AGPLv3 代码组合</text>
+  <text x="870" y="430" font-size="18" fill="#6B4423">· 区分 propagate 与 convey，界定更清晰</text>
+  <text x="870" y="466" font-size="18" fill="#6B4423">· SPDX：GPL-3.0-only / GPL-3.0-or-later</text>
+  <text x="870" y="534" font-size="16" fill="#7A6A55">典型项目：Bash、GCC 等（多为 GPL-3.0-or-later）</text>
+
+  <!-- 底部：兼容性速记 -->
+  <rect x="60" y="608" width="1480" height="180" rx="14" fill="#FFF8E8" stroke="#D9CBB0" stroke-width="2"/>
+  <text x="90" y="648" font-size="20" font-weight="700" fill="#6B4423">版本兼容性速记</text>
+  <line x1="520" y1="628" x2="520" y2="764" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <line x1="1000" y1="628" x2="1000" y2="764" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+
+  <text x="90" y="698" font-size="20" font-weight="700" fill="#B4592A">GPLv2-only ✗ GPLv3</text>
+  <text x="90" y="730" font-size="16" fill="#6B4423">彼此不兼容，不能合并后按 GPLv3 分发</text>
+  <text x="90" y="758" font-size="16" fill="#7A6A55">例：Linux 内核长期停留在 GPLv2-only</text>
+
+  <text x="560" y="698" font-size="20" font-weight="700" fill="#3F6486">GPL-2.0-or-later → GPLv3</text>
+  <text x="560" y="730" font-size="16" fill="#6B4423">授权写作 “或更高版本” 时可选择升级</text>
+  <text x="560" y="758" font-size="16" fill="#7A6A55">SPDX 中分别记作 GPL-2.0-only 与 GPL-2.0-or-later</text>
+
+  <text x="1040" y="698" font-size="20" font-weight="700" fill="#5C6E52">GPLv3 ✓ AGPLv3</text>
+  <text x="1040" y="730" font-size="16" fill="#6B4423">可组合，整体按 AGPLv3 分发</text>
+  <text x="1040" y="758" font-size="16" fill="#7A6A55">依据：GPLv3 第 13 节</text>
+
+  <text x="800" y="846" font-size="17" fill="#8A7355" text-anchor="middle">注：条款细节以 FSF 发布的许可证原文与 GPL FAQ 为准。</text>
+</svg>

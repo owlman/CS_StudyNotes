@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900"
+     font-family="'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif">
+  <title>如何为项目选择开源许可证：四条常见路径</title>
+  <desc>从项目最在意的目标出发，四条路径分别指向宽松型许可证、强著佐权、弱著佐权与网络著佐权。</desc>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#D97A47"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#F5E6C8"/>
+
+  <text x="800" y="64" font-size="42" font-weight="700" fill="#6B4423" text-anchor="middle">如何为项目选择开源许可证</text>
+  <line x1="540" y1="86" x2="1060" y2="86" stroke="#D97A47" stroke-width="3" stroke-linecap="round"/>
+  <text x="800" y="118" font-size="22" fill="#8B6F47" text-anchor="middle">从项目最在意的目标出发，落到最合适的许可证</text>
+
+  <!-- 起点 -->
+  <rect x="60" y="375" width="280" height="190" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+  <text x="200" y="425" font-size="24" font-weight="700" fill="#6B4423" text-anchor="middle">我想开源一个项目</text>
+  <text x="200" y="465" font-size="20" fill="#7A6A55" text-anchor="middle">最在意哪件事？</text>
+  <text x="200" y="502" font-size="16" fill="#7A6A55" text-anchor="middle">四条路径，对号入座</text>
+  <text x="200" y="538" font-size="15" fill="#8A7355" text-anchor="middle">前提：你拥有代码版权</text>
+
+  <!-- 连接线 -->
+  <path d="M 340 470 C 450 470, 450 210, 555 210" fill="none" stroke="#D97A47" stroke-width="3" marker-end="url(#arw)"/>
+  <path d="M 340 470 C 450 470, 450 380, 555 380" fill="none" stroke="#D97A47" stroke-width="3" marker-end="url(#arw)"/>
+  <path d="M 340 470 C 450 470, 450 550, 555 550" fill="none" stroke="#D97A47" stroke-width="3" marker-end="url(#arw)"/>
+  <path d="M 340 470 C 450 470, 450 720, 555 720" fill="none" stroke="#D97A47" stroke-width="3" marker-end="url(#arw)"/>
+
+  <!-- ① 宽松型 -->
+  <rect x="560" y="140" width="980" height="140" rx="14" fill="#FFF8E8" stroke="#5A8AAA" stroke-width="3"/>
+  <text x="585" y="180" font-size="17" font-weight="700" fill="#5A8AAA">① 想被尽可能多的人采用</text>
+  <text x="585" y="222" font-size="21" font-weight="600" fill="#6B4423">允许别人闭源使用，</text>
+  <text x="585" y="252" font-size="21" font-weight="600" fill="#6B4423">也不要求他们回报代码</text>
+  <line x1="1025" y1="158" x2="1025" y2="262" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="1050" y="200" font-size="23" font-weight="700" fill="#3F6486">MIT · BSD 2/3-Clause · Apache 2.0</text>
+  <text x="1050" y="240" font-size="17" fill="#7A6A55">涉及专利时优先 Apache 2.0；越简单越好选 MIT</text>
+
+  <!-- ② 强著佐权 -->
+  <rect x="560" y="310" width="980" height="140" rx="14" fill="#FFF8E8" stroke="#D97A47" stroke-width="3"/>
+  <text x="585" y="350" font-size="17" font-weight="700" fill="#D97A47">② 希望衍生作品保持开源</text>
+  <text x="585" y="392" font-size="21" font-weight="600" fill="#6B4423">不愿代码被闭源二次分发，</text>
+  <text x="585" y="422" font-size="21" font-weight="600" fill="#6B4423">要求修改后的版本同样开放</text>
+  <line x1="1025" y1="328" x2="1025" y2="432" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="1050" y="370" font-size="25" font-weight="700" fill="#B4592A">GPLv3（或 GPLv2）</text>
+  <text x="1050" y="410" font-size="17" fill="#7A6A55">GPLv2-only 与 GPLv3 不兼容；Linux 内核即 GPLv2-only</text>
+
+  <!-- ③ 弱著佐权 -->
+  <rect x="560" y="480" width="980" height="140" rx="14" fill="#FFF8E8" stroke="#7A8C6F" stroke-width="3"/>
+  <text x="585" y="520" font-size="17" font-weight="700" fill="#7A8C6F">③ 只要求库或单个文件保持开源</text>
+  <text x="585" y="562" font-size="21" font-weight="600" fill="#6B4423">库可以被闭源程序使用，</text>
+  <text x="585" y="592" font-size="21" font-weight="600" fill="#6B4423">但库或文件本身的修改要开放</text>
+  <line x1="1025" y1="498" x2="1025" y2="602" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="1050" y="540" font-size="23" font-weight="700" fill="#5C6E52">LGPLv3（库）· MPL 2.0（文件）</text>
+  <text x="1050" y="580" font-size="17" fill="#7A6A55">MPL 按文件划界，对企业组合使用更友好</text>
+
+  <!-- ④ 网络著佐权 -->
+  <rect x="560" y="650" width="980" height="140" rx="14" fill="#FFF8E8" stroke="#B4592A" stroke-width="3"/>
+  <text x="585" y="690" font-size="17" font-weight="700" fill="#B4592A">④ 连网络服务也要开源</text>
+  <text x="585" y="732" font-size="21" font-weight="600" fill="#6B4423">担心别人改了代码只开放接口，</text>
+  <text x="585" y="762" font-size="21" font-weight="600" fill="#6B4423">却不肯回馈修改后的源码</text>
+  <line x1="1025" y1="668" x2="1025" y2="772" stroke="#D9CBB0" stroke-width="2" stroke-dasharray="8,6"/>
+  <text x="1050" y="716" font-size="26" font-weight="700" fill="#B4592A">AGPLv3</text>
+  <text x="1050" y="752" font-size="17" fill="#7A6A55">把网络交互纳入源码提供义务，弥补 GPL 的 SaaS 空白</text>
+
+  <text x="800" y="842" font-size="18" fill="#8A7355" text-anchor="middle">注：这是选型的起点而非法律意见；涉及多许可证组合或商业分发时，请结合许可证原文复核。</text>
+</svg>
